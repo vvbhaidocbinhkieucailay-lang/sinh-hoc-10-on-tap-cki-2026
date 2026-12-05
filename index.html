@@ -1179,6 +1179,8 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
       </div>
     </div>
     <div id="practice-list"></div>
+<button class="btn btn-primary" id="finish-practice">Xem kết quả bộ đang luyện</button>
+<div class="card" id="practice-result" role="status" hidden></div>
   </section>
 
   <!-- TAB 4: THI THỬ 45 PHÚT -->
@@ -2989,7 +2991,32 @@ function renderQuestionHTML(q, mode, idxDisplay, storedAns) {
     </div>`;
 }
 
+document.getElementById("finish-practice").onclick = () => {
+  const questions = getFilteredPractice();
+  let earned=0, maximum=0, completed=0, essay=0;
+  let focus="";
+  for (const q of questions) {
+    if(q.type === "es") { essay++; continue; }
+    const a=state.practiceAnswers[q.id];
+    const weight=q.type === "tf" ? 1 : 0.25;
+    maximum+=weight;
+    let score=0;
+    if(a && (q.type !== "tf" || a.checked)){
+      completed++;
+      score=q.type === "tf" ? q.statements.filter(st=>a.userVal[st.id]===st.ans).length*0.25 : a.isCorrect ? weight : 0;
+    }
+    earned+=score;
+    if(score<weight && !focus) focus=TOPICS.find(topic=>topic.id===q.topic)?.short || "";
+  }
+  const result=document.getElementById("practice-result");
+  result.hidden=false;
+  result.textContent=maximum ? "Điểm luyện tập quy về thang 10: "+(10*earned/maximum).toLocaleString("vi-VN",{maximumFractionDigits:2})+"/10. Đã làm "+completed+"/"+(questions.length-essay)+" câu chấm tự động. "+(focus ? "Em hãy xem lại "+focus+" và thử lại các câu chưa đúng." : "Em đã giải đúng toàn bộ phần chấm tự động của bộ này.") : "Em hãy đối chiếu từng ý tự luận với hướng dẫn dưới câu hỏi.";
+  if(essay && maximum) result.textContent+=" Có "+essay+" câu tự luận để em tự đối chiếu riêng.";
+  result.scrollIntoView({block:"center"});
+};
 function renderPracticeList() {
+  document.getElementById("practice-result").hidden=true;
+  document.getElementById("finish-practice").hidden=!getFilteredPractice().length;
   const list = getFilteredPractice();
   document.getElementById("practice-count").textContent = `Hiển thị ${list.length} câu hỏi trọng tâm`;
   const box = document.getElementById("practice-list");
@@ -3067,7 +3094,8 @@ function checkPracticeTF(qid, mode) {
 }
 
 function normalizeShort(s) {
-  return String(s || "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+  const value = String(s ?? "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+  return /^\d+\.\d+$/.test(value) ? String(Number(value)) : value;
 }
 function checkPracticeSA(qid, mode) {
   const q = ALL_QUESTIONS_MAP[qid];
@@ -3372,7 +3400,7 @@ function updateExamScoreBox(isFirstSubmit) {
   state.examHistory[exam.id] = {
     priorBest: isFirstSubmit ? prev.bestScore : prev.priorBest || 0,
     bestScore: Math.max(isFirstSubmit ? prev.bestScore : prev.priorBest || 0, totalNum),
-    lastScore: totalNum,
+    lastScore: totalNum, advice,
     attempts: isFirstSubmit ? prev.attempts + 1 : Math.max(1, prev.attempts),
     updatedAt: new Date().toLocaleDateString("vi-VN")
   };
@@ -3416,7 +3444,7 @@ function renderReviewTab() {
   const histRows = MOCK_EXAMS.map(ex => {
     const h = state.examHistory[ex.id];
     if (!h) return `<tr><td><strong>${ex.name}</strong></td><td>Chưa làm</td><td>—</td><td>—</td></tr>`;
-    return `<tr><td><strong>${ex.name}</strong></td><td>${h.attempts} lần</td><td><strong>${h.bestScore.toFixed(2)} / 10,00đ</strong></td><td>${h.lastScore.toFixed(2)} / 10,00đ (${h.updatedAt})</td></tr>`;
+    return `<tr><td><strong>${ex.name}</strong></td><td>${h.attempts} lần</td><td><strong>${h.bestScore.toFixed(2)} / 10,00đ</strong></td><td>${h.lastScore.toFixed(2)} / 10,00đ (${h.updatedAt})<br>${escapeHtml(h.advice || "")}</td></tr>`;
   }).join("");
   histBox.innerHTML = `
     <div class="table-wrap">
@@ -3590,7 +3618,7 @@ function updateOsmosisLab() {
     envColor = "#15803d";
     plantScale = 1.0;
     arrowDir = "eq";
-    readout = `<strong>Môi trường đẳng trương:</strong> Lượng nước đi vào và đi ra khỏi tế bào <strong>cân bằng nhau</strong>. Cả tế bào thực vật và hồng cầu đều giữ nguyên hình dạng bình thường.`;
+    readout = `<strong>Môi trường đẳng trương:</strong> Lượng nước đi vào và đi ra khỏi tế bào <strong>cân bằng nhau</strong>. Hồng cầu giữ thể tích ổn định. Tế bào thực vật không căng trương như trong môi trường nhược trương.`;
   } else {
     envType = "Ưu trương (Nước đi RA khỏi tế bào)";
     envColor = "#b45309";
