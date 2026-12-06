@@ -883,7 +883,9 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
     .bank-choice { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:.4rem 0 1rem; font-weight:700; }
     .bank-choice select { max-width:100%; font:inherit; padding:.45rem .7rem; color:inherit; background:var(--card,Canvas); border:1px solid var(--border); border-radius:8px; }
     .pal-btn.in-progress { border-color:var(--primary); background:var(--primary-soft); }
+    #entry-error { color:var(--danger); }
     #entry-error:empty { display:none; }
+    #class-number[aria-invalid="true"] { border-color:var(--danger); }
     .result-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
     #tab-practice [hidden] { display:none; }
     #tab-practice .q-card { scroll-margin-top:5rem; }
@@ -897,10 +899,11 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
 <body><dialog id="entry" aria-labelledby="entry-title"><form id="entry-form">
 <p class="kicker">SINH HỌC 10 · HỌC KỲ I</p><h1 id="entry-title">Vào ôn tập</h1>
 <label for="cohort">Lớp của em</label><select id="cohort" required><option value="">Chọn lớp</option><option>10A2</option><option>10A10</option><option>10A13</option><option>10A14</option><option>10A17</option></select>
-<label for="suffix">Mã học tập gồm 3 hoặc 4 chữ số</label>
-<input id="suffix" inputmode="numeric" type="password" pattern="[0-9]{3,4}" minlength="3" maxlength="4" autocomplete="off" required aria-describedby="device-note">
-<p id="device-note">Dùng lại cùng lớp và mã em đã nhập để mở tiến độ. Điểm và bài làm được lưu trong trình duyệt này.</p>
-<p id="entry-error" role="alert"></p><button class="btn btn-primary" type="submit">Vào học</button></form></dialog>
+<label for="class-number">Số thứ tự trong danh sách lớp</label>
+<input id="class-number" type="text" inputmode="numeric" placeholder="Ví dụ 7" autocomplete="off" required aria-describedby="device-note entry-error">
+<p id="device-note">Nhập số thứ tự của em trong danh sách lớp. Ví dụ, 7 và 07 mở cùng một hồ sơ. Điểm và bài làm được lưu trong trình duyệt này.</p>
+<p id="entry-error" role="alert"></p>
+<button class="btn btn-primary" type="submit">Vào học</button></form></dialog>
 
 <header class="app-header">
   <div class="header-inner">
@@ -4487,30 +4490,32 @@ const entry = document.getElementById("entry");
 entry.addEventListener("cancel",event => event.preventDefault());
 entry.showModal();
 document.getElementById("profile-change").onclick = () => {persistDraft(); location.reload();};
-document.getElementById("entry-form").onsubmit = async event => {
+const classNumberInput = document.getElementById("class-number");
+const entryError = document.getElementById("entry-error");
+classNumberInput.addEventListener("input", () => {
+  classNumberInput.removeAttribute("aria-invalid");
+  entryError.textContent = "";
+});
+document.getElementById("entry-form").addEventListener("submit", event => {
   event.preventDefault();
   const cohort = document.getElementById("cohort").value;
-  const code = document.getElementById("suffix");
-  const classList = document.getElementById("cohort").options;
-  if (!cohort || !Array.from(classList).some(option => option.value === cohort) || !/^[0-9]{3,4}$/.test(code.value)) return;
-  const submit = event.currentTarget.querySelector("button");
-  submit.disabled = true;
-  let digest;
-  try {
-    digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cohort + "|" + code.value));
-  } catch {
-    document.getElementById("entry-error").textContent = "Trình duyệt chưa hỗ trợ mở hồ sơ tại địa chỉ này. Hãy mở tệp HTML trực tiếp hoặc dùng địa chỉ HTTPS.";
-    submit.disabled = false;
+  if (!cohort) return;
+
+  const enteredNumber = classNumberInput.value.trim();
+  const classNumber = Number(enteredNumber);
+  if (!/^[0-9]+$/.test(enteredNumber) || !Number.isSafeInteger(classNumber) || classNumber < 1) {
+    classNumberInput.setAttribute("aria-invalid", "true");
+    entryError.textContent = "Em hãy nhập số thứ tự bằng chữ số, bắt đầu từ 1.";
+    classNumberInput.focus();
     return;
   }
-  submit.disabled = false;
-  STORAGE_KEY = "sh10.student."+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
-  code.value="";
-  state=loadState();
-  document.getElementById("profile-change").textContent=cohort+" · Đổi người học";
+
+  STORAGE_KEY = "sh10.class-number." + cohort + "." + classNumber;
+  state = loadState();
+  document.getElementById("profile-change").textContent = cohort + " · STT " + classNumber + " · Đổi người học";
   entry.close();
   initStudent();
-};
+});
 function initStudent() {
   applyAppearance();
   renderChecklist();
