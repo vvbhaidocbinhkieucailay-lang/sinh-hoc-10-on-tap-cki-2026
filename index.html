@@ -880,15 +880,27 @@
 .btn,.chip,.icon-tool-btn,.opt-btn{min-height:44px}
 .exam-sidebar{grid-row:1}.lab-slider-row{flex-wrap:wrap}
 img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.table-wrap{overflow-x:auto}}
-</style>
+    .bank-choice { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:.4rem 0 1rem; font-weight:700; }
+    .bank-choice select { max-width:100%; font:inherit; padding:.45rem .7rem; color:inherit; background:var(--card,Canvas); border:1px solid var(--border); border-radius:8px; }
+    .pal-btn.in-progress { border-color:var(--primary); background:var(--primary-soft); }
+    #entry-error:empty { display:none; }
+    .result-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
+    #tab-practice [hidden] { display:none; }
+    #tab-practice .q-card { scroll-margin-top:5rem; }
+    .thinking-hint { margin:.5rem 0; border-left:3px solid var(--primary); padding:.3rem .85rem; }
+    .thinking-hint summary { cursor:pointer; font-weight:650; padding:.25rem 0; }
+    .thinking-hint p { margin:.25rem 0 .65rem; }
+    .thinking-hint details { margin-left:.55rem; }
+    .q-context caption { text-align:left; font-weight:650; margin:.3rem 0; }
+  </style>
 </head>
 <body><dialog id="entry" aria-labelledby="entry-title"><form id="entry-form">
 <p class="kicker">SINH HỌC 10 · HỌC KỲ I</p><h1 id="entry-title">Vào ôn tập</h1>
-<label for="cohort">Lớp của em</label><select id="cohort" required><option value="">Chọn lớp</option><option>10A2</option><option>10A13</option></select>
-<label for="suffix">3 hoặc 4 số cuối căn cước công dân</label>
+<label for="cohort">Lớp của em</label><select id="cohort" required><option value="">Chọn lớp</option><option>10A2</option><option>10A10</option><option>10A13</option><option>10A14</option><option>10A17</option></select>
+<label for="suffix">Mã học tập gồm 3 hoặc 4 chữ số</label>
 <input id="suffix" inputmode="numeric" type="password" pattern="[0-9]{3,4}" minlength="3" maxlength="4" autocomplete="off" required aria-describedby="device-note">
-<p id="device-note">Nhập cùng lớp và mã để mở lại tiến độ trên trình duyệt này. Điểm và bài làm được lưu trên thiết bị của em.</p>
-<button class="btn btn-primary">Vào học</button></form></dialog>
+<p id="device-note">Dùng lại cùng lớp và mã em đã nhập để mở tiến độ. Điểm và bài làm được lưu trong trình duyệt này.</p>
+<p id="entry-error" role="alert"></p><button class="btn btn-primary" type="submit">Vào học</button></form></dialog>
 
 <header class="app-header">
   <div class="header-inner">
@@ -963,6 +975,12 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
         <strong>Lưu ý thang điểm Phần II (Đúng/Sai):</strong> Mỗi câu gồm 4 ý (a, b, c, d), mỗi ý đúng được 0,25 điểm. Đúng 3 ý được 0,75 điểm.
       </div>
 
+      <details class="thinking-hint">
+        <summary>Cách tính điểm theo ma trận của trường</summary>
+        <p>Tám câu nhiều lựa chọn mức nhận biết được tính 8 × 0,25 = 2,00 điểm. Ô tương ứng trong ma trận gốc ghi 1,75 điểm. Cách tính của app theo hướng dẫn chấm Đề 01, bảo đảm tổng 4 điểm nhận biết, 3 điểm thông hiểu và 3 điểm vận dụng.</p>
+        <p>Nhóm Bài 1–6 chiếm 20%. Các vị trí được giao trong bảng đặc tả của nhóm này tập trung vào cấu tạo, vai trò và ứng dụng của các phân tử sinh học.</p>
+      </details>
+      <button class="btn btn-primary" onclick="openMatrixPractice()">Luyện 25 câu theo đặc tả</button>
       <div class="table-wrap">
         <table>
           <thead>
@@ -984,7 +1002,7 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
               <td>—</td>
               <td>Câu 1–2 (TH)<br>Câu 3–4 (VD)</td>
               <td>—</td>
-              <td>Nguyên tố đa/vi lượng, vai trò nước; cấu tạo–vai trò–thực phẩm của Carbohydrate, Lipid, Protein, DNA/RNA; ăn uống hợp lí &amp; dấu vân tay DNA.</td>
+              <td>Cấu tạo, vai trò và nguồn thực phẩm của Carbohydrate, Lipid, Protein, DNA/RNA; ăn uống hợp lí &amp; dấu vân tay DNA.</td>
             </tr>
             <tr>
               <td><strong>Bài 7. Tế bào nhân sơ</strong></td>
@@ -1158,6 +1176,7 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
   <section id="tab-practice" class="tab-panel">
     <div class="card">
       <h2 class="card-title">🎯 Luyện tập Câu hỏi Trọng tâm theo Chuyên đề</h2>
+      <label class="bank-choice">Bộ câu hỏi <select id="bank-choice" onchange="setFilter('bank',this.value)"><option value="matrix">Luyện theo 25 vị trí đặc tả</option><option value="more">Luyện thêm theo bài</option><option value="ALL">Toàn bộ câu hỏi</option></select></label>
       <div style="margin-bottom:8px;font-size:0.86rem;font-weight:700;color:var(--muted);">1. Chọn bài trọng tâm:</div>
       <div class="filter-row" id="filter-topic"></div>
       <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
@@ -1173,15 +1192,16 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
       <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
         <span id="practice-count" style="font-size:0.9rem;font-weight:700;color:var(--primary-dark);"></span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="finish-practice">Xem điểm đang luyện</button>
           <button class="btn btn-sm" id="btn-reset-practice">🔄 Làm lại bộ đang lọc</button>
           <button class="btn btn-sm btn-primary" id="btn-jump-exam">⏱️ Thử sức Đề 45 phút</button>
         </div>
       </div>
     </div>
+    <div class="card" id="practice-result" role="status" hidden></div>
     <div id="practice-list"></div>
-<button class="btn btn-primary" id="finish-practice">Xem kết quả bộ đang luyện</button>
-<div class="card" id="practice-result" role="status" hidden></div>
-  </section>
+    <button class="btn btn-primary" id="finish-practice-end" onclick="showPracticeResult()">Xem điểm bộ vừa luyện</button>
+</section>
 
   <!-- TAB 4: THI THỬ 45 PHÚT -->
   <section id="tab-exam" class="tab-panel">
@@ -1197,10 +1217,10 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
         <aside class="exam-sidebar">
           <div style="font-weight:700;font-size:0.86rem;color:var(--muted);text-align:center;margin-bottom:6px;" id="exam-title-side">Đang làm bài</div>
           <div class="timer-display" id="exam-timer">45:00</div>
-          <div style="font-size:0.82rem;font-weight:700;color:var(--muted);">Bảng điều hướng câu hỏi:</div>
+          <div style="font-size:0.82rem;font-weight:700;color:var(--muted);" id="exam-progress"></div>
           <div class="q-palette" id="exam-palette"></div>
           <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;line-height:1.6;">
-            <span style="display:inline-block;width:10px;height:10px;background:var(--primary);border-radius:3px;"></span> Đã làm &nbsp;
+            <span style="display:inline-block;width:10px;height:10px;background:var(--primary);border-radius:3px;"></span> Đã làm &nbsp;<span class="pal-btn in-progress" style="display:inline-block;width:10px;height:10px;border-radius:3px;"></span> Đang làm &nbsp;
             <span style="display:inline-block;width:10px;height:10px;border:2px solid var(--accent);border-radius:3px;"></span> Xem lại<br>
             <span style="display:inline-block;width:10px;height:10px;background:var(--success);border-radius:3px;"></span> Đúng hết &nbsp;
             <span style="display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:3px;"></span> Đúng một phần &nbsp;
@@ -1222,7 +1242,7 @@ img,svg,textarea,input{max-width:100%} input,textarea,select{font-size:16px}.tab
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <div>
           <h2 class="card-title" style="margin-bottom:4px;">📌 Sổ tay Câu sai &amp; Tiến độ ôn tập</h2>
-          <p style="margin:0;color:var(--muted);font-size:0.9rem;">Tự động tổng hợp các câu em làm sai ở cả <strong>Luyện tập theo Bài</strong> và <strong>Thi thử 45 phút</strong>. Làm đúng lại câu nào, câu đó sẽ tự rời khỏi danh sách cần ôn.</p>
+          <p style="margin:0;color:var(--muted);font-size:0.9rem;">Tổng hợp các câu luyện chưa đúng và các câu thi thử còn sai hoặc bỏ trống. Làm đúng lại câu nào, câu đó sẽ tự rời khỏi danh sách cần ôn.</p>
         </div>
         <button class="btn btn-sm" id="btn-clear-progress">🗑️ Xóa lịch sử học tập</button>
       </div>
@@ -1554,7 +1574,7 @@ const SVGS = {
 // MATRIX CHECKLIST & THEORY DATA (Scientifically complete for Bài 5–13)
 // ============================================================
 const MATRIX_CHECKLIST = [
-  { id: "chk_5", label: "Bài 5–6 (thuộc nhóm Bài 1–6, trọng số chung 20%): Nắm vai trò nguyên tố đa/vi lượng, tính phân cực của nước; phân biệt 4 nhóm phân tử sinh học (đơn phân, liên kết, chức năng, thực phẩm), giải bài tập khẩu phần dinh dưỡng & dấu vân tay DNA." },
+  { id: "chk_5", label: "Bài 5–6 (thuộc nhóm Bài 1–6, trọng số chung 20%): Phân biệt 4 nhóm phân tử sinh học (đơn phân, liên kết, chức năng, thực phẩm), giải bài tập khẩu phần dinh dưỡng & dấu vân tay DNA." },
   { id: "chk_7", label: "Bài 7 (15%): Thuộc kích thước vi khuẩn (1–5 µm), đặc điểm vùng nhân và chức năng từng thành phần (thành peptidoglycan, màng, ribosome 70S; cấu trúc phụ: plasmid, vỏ nhầy, lông bám, roi) cho Tự luận Câu 1." },
   { id: "chk_89", label: "Bài 8–9 (25%): Phân tích cấu tạo phù hợp chức năng (màng khảm động, thành cellulose, ti thể, lục lạp, LNC–Golgi), so sánh TB TV–ĐV & nhân sơ–nhân thực cho Tự luận Câu 2; nắm thao tác tiêu bản & đổi vật kính 10×→40×." },
   { id: "chk_1011", label: "Bài 10–11 (20%): Phân biệt thụ động – chủ động – nhập/xuất bào; môi trường ưu/đẳng/nhược trương; phân tích & thiết kế thí nghiệm co/phản co nguyên sinh và tính thấm chọn lọc màng sống cho Tự luận Câu 3." },
@@ -1775,10 +1795,554 @@ const TOPICS = [
 // ============================================================
 // CURATED PRACTICE BANK (Scientifically verified, zero internal tags)
 // ============================================================
+const MATRIX_PRACTICE = [
+  {
+    "id": "mt26_mc1",
+    "topic": "B5-6",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.1 · NT1",
+    "stem": "Trong các thành phần của bữa ăn, nguồn nào cung cấp chủ yếu tinh bột?",
+    "hints": [
+      "Cây tích lũy chất gì trong củ để dùng khi nảy mầm?",
+      "Hãy xếp từng món vào nhóm giàu carbohydrate, lipid hoặc protein."
+    ],
+    "options": [
+      "Dầu lạc",
+      "Lòng trắng trứng",
+      "Khoai lang luộc",
+      "Nước lọc"
+    ],
+    "answer": 2,
+    "explain": "Khoai lang tích lũy tinh bột trong củ. Dầu lạc giàu lipid, lòng trắng trứng giàu protein."
+  },
+  {
+    "id": "mt26_mc2",
+    "topic": "B5-6",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.2 · NT2",
+    "stem": "Cặp phân tử và đơn phân nào được ghép đúng?",
+    "hints": [
+      "Khi một chuỗi dài bị thủy phân hoàn toàn, đơn vị nào được giải phóng?",
+      "Thử ghép riêng từng đơn phân với nhóm protein, carbohydrate hoặc nucleic acid."
+    ],
+    "options": [
+      "Protein – amino acid",
+      "RNA – glucose",
+      "Tinh bột – nucleotide",
+      "DNA – acid béo"
+    ],
+    "answer": 0,
+    "explain": "Protein gồm các amino acid nối bằng liên kết peptide. Đơn phân của RNA và DNA là nucleotide, còn tinh bột được tạo từ glucose."
+  },
+  {
+    "id": "mt26_mc3",
+    "topic": "B5-6",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.3 · NT2",
+    "stem": "Phân tử nào mang amino acid đến ribosome trong quá trình tổng hợp protein?",
+    "hints": [
+      "Quá trình này cần khuôn, nơi lắp ráp và phân tử chở nguyên liệu. Câu hỏi nhắc đến vai trò nào?",
+      "Tên các loại RNA gợi chức năng thông tin, vận chuyển hoặc cấu tạo ribosome."
+    ],
+    "options": [
+      "DNA",
+      "mRNA",
+      "rRNA",
+      "tRNA"
+    ],
+    "answer": 3,
+    "explain": "RNA vận chuyển (tRNA) mang amino acid đến ribosome. mRNA cung cấp khuôn, còn rRNA là một thành phần của ribosome."
+  },
+  {
+    "id": "mt26_mc4",
+    "topic": "B5-6",
+    "type": "mc",
+    "level": "TH",
+    "tag": "Vị trí I.4 · NT4",
+    "stem": "Một giọt dầu có thể chảy, còn lớp phospholipid có thể tạo thành túi kín trong nước. Đặc điểm nào giải thích vì sao phospholipid tạo được lớp kép bao quanh một khoang nước?",
+    "hints": [
+      "Hãy hình dung có nước ở cả ngoài lẫn trong túi. Phần nào của lớp kép tiếp xúc với hai khoang đó?",
+      "Thử vẽ hai hàng phospholipid và đánh dấu phần tiếp xúc với nước ở mỗi hàng."
+    ],
+    "options": [
+      "Cả hai đầu của phân tử đều kị nước nên phân tử xếp thành hai hàng.",
+      "Đầu phân cực tiếp xúc với nước ở hai phía, các đuôi kị nước hướng vào giữa lớp kép.",
+      "Các đuôi acid béo quay về hai khoang nước để hòa tan trong nước.",
+      "Các đầu phân cực quay vào giữa lớp kép để tránh nước."
+    ],
+    "answer": 1,
+    "explain": "Phospholipid có đầu ưa nước và đuôi kị nước. Hai lớp xếp đuôi đối đuôi nên các đầu có thể tiếp xúc với nước ở cả mặt trong và mặt ngoài túi."
+  },
+  {
+    "id": "mt26_mc5",
+    "topic": "B7",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.5 · NT2",
+    "stem": "Ở vi khuẩn điển hình, cấu trúc nào trực tiếp kiểm soát các chất đi vào và ra khỏi tế bào?",
+    "hints": [
+      "Hãy đi từ ngoài vào trong và tìm ranh giới của tế bào chất.",
+      "Phân biệt lớp nâng đỡ tế bào với lớp có tính thấm chọn lọc."
+    ],
+    "options": [
+      "Vỏ nhầy",
+      "Màng sinh chất",
+      "Vùng nhân",
+      "Roi"
+    ],
+    "answer": 1,
+    "explain": "Màng sinh chất có tính thấm chọn lọc và điều hòa trao đổi chất giữa tế bào với môi trường."
+  },
+  {
+    "id": "mt26_mc6",
+    "topic": "B7",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.6 · NT2",
+    "stem": "Ở vi khuẩn có cả roi và lông bám, chức năng điển hình của hai cấu trúc này lần lượt là gì?",
+    "hints": [
+      "Một tế bào cần đổi vị trí, một tế bào cần giữ vị trí trên bề mặt. Chúng dùng cấu trúc nào?",
+      "Đọc lại thứ tự hai cấu trúc trong câu hỏi trước khi chọn."
+    ],
+    "options": [
+      "Bám vào bề mặt và vận động",
+      "Tổng hợp protein và vận động",
+      "Vận động và bám vào bề mặt",
+      "Vận động và lưu giữ DNA"
+    ],
+    "answer": 2,
+    "explain": "Roi giúp vi khuẩn di chuyển. Lông bám giúp tế bào bám vào bề mặt."
+  },
+  {
+    "id": "mt26_mc7",
+    "topic": "B8-9",
+    "type": "mc",
+    "level": "VD",
+    "tag": "Vị trí I.7 · TH4",
+    "stem": "Trên tiêu bản biểu bì hành, một vòng tròn viền đậm che một phần dãy tế bào. Khi chạm nhẹ vào lamen, vòng tròn trượt đi còn dãy tế bào vẫn ở chỗ cũ. Khi làm tiêu bản kế tiếp, em nên làm gì để hạn chế hiện tượng này?",
+    "hints": [
+      "Vật thể nào trong giọt nước có thể trượt độc lập với mô?",
+      "Hình dung đường thoát của không khí khi lamen chạm giọt nước từ một cạnh."
+    ],
+    "options": [
+      "Dùng nhiều thuốc nhuộm hơn để làm nhạt viền tròn.",
+      "Chọn vật kính lớn ngay từ đầu.",
+      "Gấp mảnh biểu bì để cố định vật thể.",
+      "Đặt nghiêng lamen, để một cạnh chạm giọt nước rồi hạ từ từ."
+    ],
+    "answer": 3,
+    "explain": "Dấu hiệu phù hợp với bọt khí. Hạ lamen từ một cạnh giúp nước lan dần và đẩy khí ra ngoài."
+  },
+  {
+    "id": "mt26_mc8",
+    "topic": "B8-9",
+    "type": "mc",
+    "level": "VD",
+    "tag": "Vị trí I.8 · TH4",
+    "stem": "Khi quan sát một tiêu bản vi khuẩn đã cố định và nhuộm sẵn, Mai thấy nhiều chấm ở giữa trường nhìn. Mai dịch lam sang phải: nhóm chấm X di chuyển so với tâm trường nhìn, chấm Y vẫn ở tâm. Mai nên chọn cách nào để ghi nhận hình dạng vi khuẩn?",
+    "hints": [
+      "Khi dịch lam, ảnh của vật nằm trên lam sẽ thay đổi thế nào so với tâm trường nhìn?",
+      "Ngoài chuyển động cùng mẫu, việc gặp lại hình dạng đó ở các vùng khác giúp kiểm tra điều gì?"
+    ],
+    "options": [
+      "Theo dõi X ở vài vùng mỏng, đối chiếu các hình lặp lại rồi mới vẽ.",
+      "Vẽ Y vì vật thể ở tâm luôn thuộc mẫu.",
+      "Vẽ tất cả các chấm như cùng một loại tế bào.",
+      "Chỉ tăng ánh sáng đến tối đa rồi dùng Y làm mẫu."
+    ],
+    "answer": 0,
+    "explain": "X thay đổi vị trí theo mẫu nên đáng để kiểm tra tiếp. Đối chiếu hình dạng ở nhiều vùng mỏng giúp giảm khả năng vẽ nhầm cặn. Chấm Y đứng yên có thể thuộc hệ quang học."
+  },
+  {
+    "id": "mt26_mc9",
+    "topic": "B12",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.9 · NT1",
+    "stem": "Sự kiện nào mô tả việc trao đổi thông tin giữa hai tế bào?",
+    "hints": [
+      "Một quá trình trao đổi thông tin cần bên phát và bên nhận. Em tìm được cả hai ở phương án nào?",
+      "Tìm dấu hiệu cho thấy tế bào nhận đã đáp ứng tín hiệu."
+    ],
+    "options": [
+      "Nước đi vào tế bào qua màng.",
+      "Một giọt dầu chia thành các giọt nhỏ.",
+      "Một tế bào tiết tín hiệu làm tế bào có thụ thể phù hợp thay đổi hoạt động.",
+      "Tinh bột trong hạt bị thủy phân khi nảy mầm."
+    ],
+    "answer": 2,
+    "explain": "Một tế bào phát tín hiệu, tế bào đích tiếp nhận và có thể thay đổi hoạt động. Ba sự kiện này thể hiện sự truyền thông tin giữa tế bào."
+  },
+  {
+    "id": "mt26_mc10",
+    "topic": "B12",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.10 · NT2",
+    "stem": "Trong sơ đồ “Tín hiệu gắn thụ thể → một chuỗi protein trong tế bào lần lượt được hoạt hóa → tế bào tiết sản phẩm”, ô giữa thuộc giai đoạn nào?",
+    "hints": [
+      "Đặt ngón tay vào sự kiện diễn ra ngay sau khi thụ thể gắn tín hiệu.",
+      "Sự kiện đó chuyển tiếp tín hiệu hay đã tạo ra thay đổi cuối cùng?"
+    ],
+    "options": [
+      "Tiếp nhận",
+      "Truyền tin nội bào",
+      "Đáp ứng",
+      "Phát tín hiệu ra môi trường"
+    ],
+    "answer": 1,
+    "explain": "Sự hoạt hóa nối tiếp của các protein chuyển tín hiệu từ thụ thể đến bộ phận tạo đáp ứng. Đó là giai đoạn truyền tin nội bào."
+  },
+  {
+    "id": "mt26_mc11",
+    "topic": "B13",
+    "type": "mc",
+    "level": "NB",
+    "tag": "Vị trí I.11 · NT1",
+    "stem": "Trên phân tử enzyme, vùng có khả năng liên kết đặc hiệu với cơ chất và xúc tác phản ứng được gọi là gì?",
+    "hints": [
+      "Câu hỏi yêu cầu tên một vùng trên enzyme hay tên toàn bộ phân tử?",
+      "Hãy nhớ mô hình enzyme gắn cơ chất trước khi tạo sản phẩm."
+    ],
+    "options": [
+      "Nhóm phosphate tận cùng",
+      "Đuôi acid béo",
+      "Vị trí gắn của tRNA",
+      "Trung tâm hoạt động"
+    ],
+    "answer": 3,
+    "explain": "Trung tâm hoạt động là vùng trên enzyme gắn cơ chất và trực tiếp tham gia xúc tác."
+  },
+  {
+    "id": "mt26_mc12",
+    "topic": "B13",
+    "type": "mc",
+    "level": "TH",
+    "tag": "Vị trí I.12 · NT4",
+    "stem": "Hai mẫu cùng một enzyme được xử lí khác nhau rồi cùng đo ở 30 °C, cùng pH và nồng độ cơ chất. Mẫu giữ ở 30 °C tạo 24 đơn vị sản phẩm/phút. Mẫu từng bị đun nóng mạnh rồi để nguội chỉ tạo 2 đơn vị/phút. Cách giải thích nào phù hợp nhất?",
+    "hints": [
+      "Hai mẫu còn khác nhau ở điều kiện đo hay ở cách xử lí trước khi đo?",
+      "Đặc điểm nào của enzyme phải được duy trì để cơ chất có thể gắn và phản ứng?"
+    ],
+    "options": [
+      "Việc đun nóng có thể làm biến đổi cấu hình trung tâm hoạt động của nhiều phân tử enzyme.",
+      "Mẫu thứ hai tạo ít sản phẩm vì khi đo nó nóng hơn mẫu thứ nhất.",
+      "Mẫu thứ hai chỉ tạo ít sản phẩm vì được cung cấp ít cơ chất hơn.",
+      "Kết quả chứng minh hai mẫu chứa hai loại enzyme khác nhau."
+    ],
+    "answer": 0,
+    "explain": "Khi đo, hai mẫu có cùng điều kiện. Việc mẫu đã đun nóng vẫn có hoạt tính thấp phù hợp với sự biến tính làm thay đổi trung tâm hoạt động."
+  },
+  {
+    "id": "mt26_tf1",
+    "topic": "B8-9",
+    "type": "tf",
+    "level": "NB/TH/VD",
+    "tag": "Vị trí II.1 · theo từng ý",
+    "stem": "Một nhóm đếm số tế bào thấy rõ nhân khi quan sát biểu bì vảy hành. Mỗi lần nhóm quan sát 20 tế bào, cùng vật kính và ánh sáng. Hãy xét từng nhận định.",
+    "hints": [
+      "Ở ý a–b, hãy liên hệ cấu trúc với chức năng của tế bào hành. Ở ý c–d, hãy khoanh hai cột mô tả cách chuẩn bị mẫu.",
+      "Muốn kiểm tra ảnh hưởng của riêng thuốc nhuộm, cặp mẫu được chọn phải giống nhau về yếu tố nào?"
+    ],
+    "context": "<div class=\"table-wrap\"><table><caption>Kết quả quan sát giả định</caption><thead><tr><th scope=\"col\">Mẫu</th><th scope=\"col\">Số lớp tế bào</th><th scope=\"col\">Thuốc nhuộm</th><th scope=\"col\">Số tế bào thấy rõ nhân</th></tr></thead><tbody><tr><td>M</td><td>1</td><td>Không</td><td>5/20</td></tr><tr><td>N</td><td>1</td><td>Có</td><td>17/20</td></tr><tr><td>P</td><td>3</td><td>Có</td><td>7/20</td></tr></tbody></table></div>",
+    "statements": [
+      {
+        "id": "a",
+        "level": "NB",
+        "text": "Nhân tế bào hành chứa phần lớn DNA của tế bào.",
+        "ans": true,
+        "exp": "Phần lớn DNA của tế bào thực vật nằm trong nhân. Một phần nhỏ nằm trong các bào quan có DNA.",
+        "indicator": "NT2"
+      },
+      {
+        "id": "b",
+        "level": "TH",
+        "text": "Thành cellulose dễ biến dạng nên có thể thay màng sinh chất kiểm soát chọn lọc chất ra vào.",
+        "ans": false,
+        "exp": "Các vi sợi cellulose giúp thành chịu lực và duy trì hình dạng. Màng sinh chất điều hòa chọn lọc sự trao đổi chất.",
+        "indicator": "NT4"
+      },
+      {
+        "id": "c",
+        "level": "VD",
+        "text": "So sánh M với P cho phép quy toàn bộ chênh lệch số nhân nhìn rõ cho thuốc nhuộm.",
+        "ans": false,
+        "exp": "M và P khác cả độ dày lẫn việc nhuộm. Muốn so sánh tác dụng của nhuộm trong bảng này, cần chọn M và N.",
+        "indicator": "TH4"
+      },
+      {
+        "id": "d",
+        "level": "VD",
+        "text": "Nếu chỉ có tiêu bản P để đếm lại, nên tìm vùng trải mỏng một lớp và ghi rõ vùng đã chọn.",
+        "ans": true,
+        "exp": "Ở vùng một lớp, các tế bào ít chồng hình nên dễ xác định nhân thuộc tế bào nào. Việc ghi vùng quan sát giúp người khác hiểu cách đếm.",
+        "indicator": "TH4"
+      }
+    ]
+  },
+  {
+    "id": "mt26_tf2",
+    "topic": "B10-11",
+    "type": "tf",
+    "level": "NB/TH/VD",
+    "tag": "Vị trí II.2 · theo từng ý",
+    "stem": "Một nhóm đánh dấu cùng 30 tế bào biểu bì hành tím còn sống và đếm số tế bào có khối nguyên sinh tách khỏi thành. Hãy đánh giá bốn nhận định.",
+    "hints": [
+      "Dấu hiệu được đếm thuộc về thành tế bào hay khối nguyên sinh? Hãy lần theo ba mốc.",
+      "Ở bước cuối, hãy phân biệt số tế bào thay đổi với số còn giữ dấu hiệu. Đối chứng nào giúp kiểm tra tác dụng của việc đổi dung dịch?"
+    ],
+    "context": "<div class=\"table-wrap\"><table><caption>Cùng một vùng quan sát qua ba mốc (số liệu giả định)</caption><thead><tr><th scope=\"col\">Mốc</th><th scope=\"col\">Môi trường</th><th scope=\"col\">Số tế bào có khối nguyên sinh tách thành</th></tr></thead><tbody><tr><td>Ban đầu</td><td>Nước cất</td><td>0/30</td></tr><tr><td>Sau 5 phút</td><td>Dung dịch ưu trương</td><td>24/30</td></tr><tr><td>Sau 5 phút tiếp</td><td>Thay bằng nước cất</td><td>6/30</td></tr></tbody></table></div>",
+    "statements": [
+      {
+        "id": "a",
+        "level": "NB",
+        "text": "Nước có thể di chuyển qua màng sinh chất bằng thẩm thấu.",
+        "ans": true,
+        "exp": "Thẩm thấu là sự di chuyển của nước qua màng có tính thấm chọn lọc.",
+        "indicator": "NT1"
+      },
+      {
+        "id": "b",
+        "level": "TH",
+        "text": "Khi khối nguyên sinh co trong môi trường ưu trương, tế bào phải trực tiếp tiêu tốn ATP để bơm nước ra ngoài.",
+        "ans": false,
+        "exp": "Trong điều kiện này, nước đi ra theo cơ chế thẩm thấu, một hình thức vận chuyển thụ động.",
+        "indicator": "NT3"
+      },
+      {
+        "id": "c",
+        "level": "VD",
+        "text": "Để kiểm tra tác dụng của bước thay bằng nước cất, có thể theo dõi song song mẫu tương đương được thay bằng dung dịch ưu trương cùng loại, cùng thời gian.",
+        "ans": true,
+        "exp": "Hai mẫu cùng trải qua thao tác thay dung dịch và cùng thời gian theo dõi. Loại môi trường ở bước cuối là yếu tố cần so sánh.",
+        "indicator": "TH4"
+      },
+      {
+        "id": "d",
+        "level": "VD",
+        "text": "Ở mốc cuối, dữ liệu cho thấy cả 30 tế bào đã có khối nguyên sinh áp sát thành.",
+        "ans": false,
+        "exp": "Vẫn có 6/30 tế bào có khối nguyên sinh tách thành ở mốc cuối.",
+        "indicator": "TH4"
+      }
+    ]
+  },
+  {
+    "id": "mt26_sa1",
+    "topic": "B5-6",
+    "type": "sa",
+    "level": "TH",
+    "tag": "Vị trí III.1 · NT4",
+    "stem": "Có ba mô hình phân tử. Mô hình nào giải thích khả năng tạo vi sợi chịu kéo trong thành tế bào thực vật? Ghi mã mô hình.",
+    "hints": [
+      "Hãy tưởng tượng kéo dọc một bó sợi. Kiểu sắp xếp nào giúp nhiều chuỗi đỡ lực cùng nhau?",
+      "Tìm mô hình có sự liên kết giữa các chuỗi lân cận, ngoài liên kết giữa các đơn phân trong một chuỗi."
+    ],
+    "answer": "2",
+    "explain": "Mô hình 2. Các chuỗi cellulose thẳng xếp song song, có liên kết hydrogen giữa các chuỗi nên tạo được vi sợi chịu lực.",
+    "context": "<div class=\"table-wrap\"><table><caption>Ba mô hình</caption><thead><tr><th scope=\"col\">Mã</th><th scope=\"col\">Đặc điểm</th></tr></thead><tbody><tr><td>1</td><td>Chuỗi glucose phân nhánh nhiều, có nhiều đầu mạch.</td></tr><tr><td>2</td><td>Các chuỗi glucose thẳng, song song, nối với nhau bằng liên kết hydrogen.</td></tr><tr><td>3</td><td>Một phân tử glycerol gắn ba acid béo.</td></tr></tbody></table></div>"
+  },
+  {
+    "id": "mt26_sa2",
+    "topic": "B5-6",
+    "type": "sa",
+    "level": "TH",
+    "tag": "Vị trí III.2 · NT4",
+    "stem": "DNA có thể làm khuôn để tạo mạch mới. Xét ba đặc điểm: (1) mỗi mạch có khung đường – phosphate; (2) A bắt cặp với T, G bắt cặp với C; (3) phân tử chứa bốn loại nucleotide. Đặc điểm nào trực tiếp xác định loại nucleotide cần lắp đối diện từng vị trí trên khuôn? Ghi số thứ tự.",
+    "hints": [
+      "Nếu biết một vị trí trên mạch khuôn là G, em cần quy tắc nào để chọn nucleotide đối diện?",
+      "Phân biệt thông tin về các loại nguyên liệu với quy tắc chọn nguyên liệu cho một vị trí cụ thể."
+    ],
+    "answer": "2",
+    "explain": "Đặc điểm 2. Quy tắc bổ sung xác định nucleotide trên mạch mới từ nucleotide đối diện trên mạch khuôn."
+  },
+  {
+    "id": "mt26_sa3",
+    "topic": "B5-6",
+    "type": "sa",
+    "level": "VD",
+    "tag": "Vị trí III.3 · VD2",
+    "stem": "Theo nhãn giả định, 100 g đậu phụ cung cấp 8 g protein và 100 g cơm cung cấp 2 g protein. Một suất gồm 150 g đậu phụ và 100 g cơm. Suất này cung cấp bao nhiêu gam protein? Chỉ nhập số.",
+    "hints": [
+      "Số gam ghi trên nhãn ứng với bao nhiêu gam thực phẩm?",
+      "Quy đổi từng món về lượng thực tế trong suất rồi cộng. Kiểm tra xem 150 g đậu phụ có cung cấp nhiều hơn 8 g protein không."
+    ],
+    "answer": "14",
+    "explain": "150 g đậu phụ cung cấp 150 × 8/100 = 12 g. Cơm cung cấp 2 g. Tổng cộng 14 g protein."
+  },
+  {
+    "id": "mt26_sa4",
+    "topic": "B5-6",
+    "type": "sa",
+    "level": "VD",
+    "tag": "Vị trí III.4 · VD2",
+    "stem": "Bảng ghi cặp allele tại hai vị trí DNA của một dấu vết một người và ba mẫu so sánh. Bỏ qua thứ tự hai allele trong từng cặp. Ghi mã mẫu duy nhất chưa bị loại trừ ở cả hai vị trí.",
+    "hints": [
+      "Trước tiên chỉ nhìn cột A. Mẫu nào còn cần kiểm tra ở cột B?",
+      "Đổi thứ tự hai số trong cùng một cặp có làm thay đổi thành phần của cặp không?"
+    ],
+    "answer": "3",
+    "explain": "Mẫu 1 khác dấu vết ở B, mẫu 2 khác ở A. Mẫu 3 phù hợp ở cả hai vị trí. Kết quả so sánh hai vị trí chỉ giúp sàng lọc mẫu.",
+    "context": "<div class=\"table-wrap\"><table><caption>Hồ sơ DNA giả định</caption><thead><tr><th scope=\"col\">Mẫu</th><th scope=\"col\">Vị trí A</th><th scope=\"col\">Vị trí B</th></tr></thead><tbody><tr><td>Dấu vết</td><td>8, 11</td><td>6, 9</td></tr><tr><td>1</td><td>8, 11</td><td>6, 8</td></tr><tr><td>2</td><td>8, 12</td><td>6, 9</td></tr><tr><td>3</td><td>11, 8</td><td>9, 6</td></tr></tbody></table></div>"
+  },
+  {
+    "id": "mt26_sa5",
+    "topic": "B13",
+    "type": "sa",
+    "level": "NB",
+    "tag": "Vị trí III.5 · NT2",
+    "stem": "Trong mô hình ADP + phosphate vô cơ + năng lượng → X, chọn mã của X: (1) AMP, (2) RNA, (3) ATP. Ghi mã số.",
+    "hints": [
+      "So sánh số nhóm phosphate trước và sau khi gắn thêm một nhóm.",
+      "Trong các tên viết tắt, chữ nào chỉ số lượng nhóm phosphate?"
+    ],
+    "answer": "3",
+    "explain": "Mã 3. Khi được cung cấp năng lượng, ADP có thể gắn thêm một phosphate vô cơ để tạo ATP."
+  },
+  {
+    "id": "mt26_sa6",
+    "topic": "B13",
+    "type": "sa",
+    "level": "NB",
+    "tag": "Vị trí III.6 · NT1",
+    "stem": "Trong mô hình E + S ⇄ ES → E + P, người ta đánh mã (1) E, (2) S, (3) P. Mã nào chỉ chất xúc tác có thể tiếp tục tham gia một chu kì mới sau khi giải phóng sản phẩm?",
+    "hints": [
+      "Kí hiệu nào có mặt ở cả lúc bắt đầu và khi sản phẩm đã tách ra?",
+      "Phân biệt chất được biến đổi với thành phần xúc tác cho sự biến đổi đó."
+    ],
+    "answer": "1",
+    "explain": "Mã 1 là E (enzyme). Enzyme được giải phóng sau phản ứng và có thể tiếp tục một chu kì xúc tác mới."
+  },
+  {
+    "id": "mt26_sa7",
+    "topic": "B13",
+    "type": "sa",
+    "level": "TH",
+    "tag": "Vị trí III.7 · NT3",
+    "stem": "Xét ba biến đổi được mô tả: (1) tế bào dùng năng lượng ánh sáng để tổng hợp đường; (2) protein vận động dùng ATP làm túi tiết dịch chuyển; (3) tế bào chuyển một phần năng lượng của glucose sang ATP. Có bao nhiêu trường hợp có đầu ra được nêu là hóa năng?",
+    "hints": [
+      "Viết đầu ra của từng quá trình thành một từ: đường, chuyển động hay ATP.",
+      "Đầu ra nào tích lũy năng lượng trong một chất hóa học?"
+    ],
+    "answer": "2",
+    "explain": "Có 2 trường hợp, gồm (1) và (3). Năng lượng được tích lũy trong đường hoặc ATP. Đầu ra được hỏi ở (2) là chuyển động."
+  },
+  {
+    "id": "mt26_sa8",
+    "topic": "B13",
+    "type": "sa",
+    "level": "TH",
+    "tag": "Vị trí III.8 · NT4",
+    "stem": "Bốn phép đo dùng cùng lượng enzyme, cùng nhiệt độ. Muốn kiểm tra riêng ảnh hưởng của pH tại nồng độ cơ chất 4 mmol/L, em chọn phép đo số 2 và phép đo số mấy?",
+    "hints": [
+      "Xác định biến cần thay đổi và biến phải giữ cố định.",
+      "So với hàng 2, hãy gạch bỏ các hàng có nồng độ cơ chất khác, rồi xem hàng còn lại có pH khác hay không."
+    ],
+    "answer": "4",
+    "explain": "Chọn phép đo 4. Cả 2 và 4 đều có nồng độ cơ chất 4 mmol/L. Khi pH thay từ 5 sang 7, tốc độ trong hai phép đo tăng từ 9 lên 15 đơn vị/phút.",
+    "context": "<div class=\"table-wrap\"><table><caption>Kết quả giả định</caption><thead><tr><th scope=\"col\">Phép đo</th><th scope=\"col\">pH</th><th scope=\"col\">Cơ chất (mmol/L)</th><th scope=\"col\">Tốc độ (đơn vị/phút)</th></tr></thead><tbody><tr><td>1</td><td>5</td><td>2</td><td>6</td></tr><tr><td>2</td><td>5</td><td>4</td><td>9</td></tr><tr><td>3</td><td>7</td><td>2</td><td>10</td></tr><tr><td>4</td><td>7</td><td>4</td><td>15</td></tr></tbody></table></div>"
+  },
+  {
+    "id": "mt26_es1",
+    "topic": "B7",
+    "type": "es",
+    "level": "NB",
+    "tag": "Vị trí IV.1 · NT2",
+    "stem": "Một vi khuẩn điển hình có thành peptidoglycan, màng sinh chất, vùng nhân và ribosome. Với mỗi cấu trúc, hãy viết một nhãn chú thích nêu chức năng của nó.",
+    "hints": [
+      "Cấu trúc nào ở ngoài màng, cấu trúc nào nằm trong tế bào chất?",
+      "Hãy tự kiểm tra: cấu trúc liên quan đến thông tin di truyền và cấu trúc tổng hợp protein có được em mô tả bằng hai chức năng khác nhau chưa?"
+    ],
+    "rubric": [
+      {
+        "pts": 0.25,
+        "text": "Thành peptidoglycan giúp bảo vệ và duy trì hình dạng tế bào."
+      },
+      {
+        "pts": 0.25,
+        "text": "Màng sinh chất kiểm soát có chọn lọc các chất ra vào tế bào."
+      },
+      {
+        "pts": 0.25,
+        "text": "Vùng nhân chứa DNA nhiễm sắc thể mang thông tin di truyền."
+      },
+      {
+        "pts": 0.25,
+        "text": "Ribosome là nơi tổng hợp protein."
+      }
+    ]
+  },
+  {
+    "id": "mt26_es2",
+    "topic": "B8-9",
+    "type": "es",
+    "level": "TH",
+    "tag": "Vị trí IV.2 · NT4",
+    "stem": "Hai tế bào có cùng thể tích, số lượng ti thể và các điều kiện hô hấp. Ở tế bào X, màng trong của mỗi ti thể có nhiều nếp gấp hơn ở Y nên có tổng diện tích lớn hơn. Biết mật độ protein hô hấp trên mỗi đơn vị diện tích màng trong như nhau. Giải thích vì sao X có khả năng tạo ATP bằng hô hấp hiếu khí cao hơn Y.",
+    "hints": [
+      "Vẽ hai đường màng trong cùng một khung, một đường có nhiều nếp gấp hơn. Đại lượng nào thay đổi?",
+      "Nếu mỗi đơn vị diện tích chứa cùng số protein hô hấp, hãy nối diện tích màng với tổng số protein và khả năng tạo ATP."
+    ],
+    "rubric": [
+      {
+        "pts": 0.25,
+        "text": "Các nếp gấp của màng trong ti thể tạo thành mào ti thể."
+      },
+      {
+        "pts": 0.25,
+        "text": "Nhiều nếp gấp ở X làm tăng tổng diện tích màng trong so với Y theo dữ kiện."
+      },
+      {
+        "pts": 0.25,
+        "text": "Màng trong mang các thành phần của chuỗi truyền electron và ATP synthase. Với cùng mật độ, X có nhiều thành phần này hơn."
+      },
+      {
+        "pts": 0.25,
+        "text": "Trong các điều kiện đã nêu, X có khả năng tổng hợp ATP bằng phosphoryl hóa oxy hóa cao hơn Y."
+      }
+    ]
+  },
+  {
+    "id": "mt26_es3",
+    "topic": "B10-11",
+    "type": "es",
+    "level": "VD",
+    "tag": "Vị trí IV.3 · TH4",
+    "stem": "Hai nhóm muốn kiểm tra xem chuyển biểu bì hành tím đang co nguyên sinh sang nước cất có làm giảm tỉ lệ tế bào co hay không. Dùng bảng bên dưới để chọn nhóm có thiết kế phù hợp hơn, giải thích cách chọn đối chứng và nêu dấu hiệu cần ghi ở đầu và cuối thí nghiệm. Dự đoán kết quả nếu tế bào còn sống.",
+    "hints": [
+      "Xác định yếu tố duy nhất cần thay đổi ở bước cuối. Mẫu đối chứng phải trải qua thao tác nào giống mẫu thử?",
+      "Muốn so sánh tỉ lệ, em cần đếm gì ở cùng vùng quan sát? Sau khi đổi môi trường, nước có xu hướng đi theo chiều nào?"
+    ],
+    "rubric": [
+      {
+        "pts": 0.25,
+        "text": "Chọn nhóm B. Hai mẫu đều đã co nguyên sinh và đều được thay dung dịch trong cùng thời gian."
+      },
+      {
+        "pts": 0.25,
+        "text": "Mẫu thay bằng dung dịch ưu trương cùng loại là đối chứng cho thao tác thay dung dịch. Hai mẫu chỉ khác loại môi trường cuối."
+      },
+      {
+        "pts": 0.25,
+        "text": "Đánh dấu vùng quan sát, đếm số tế bào có khối nguyên sinh tách thành trên tổng số tế bào ở đầu và cuối, tính tỉ lệ cho từng mẫu."
+      },
+      {
+        "pts": 0.25,
+        "text": "Ở mẫu nước cất, nước đi vào tế bào, khối nguyên sinh nở dần áp sát thành, dự kiến tỉ lệ tế bào còn co giảm nhiều hơn mẫu đối chứng."
+      }
+    ],
+    "context": "<div class=\"table-wrap\"><table><caption>Hai thiết kế dùng các mảnh biểu bì tương đương</caption><thead><tr><th scope=\"col\">Nhóm</th><th scope=\"col\">Mẫu thử</th><th scope=\"col\">Mẫu đối chứng</th></tr></thead><tbody><tr><td>A</td><td>Mẫu đang co → nước cất, 5 phút</td><td>Mẫu chưa từng co → nước cất, 10 phút</td></tr><tr><td>B</td><td>Mẫu đang co → nước cất, 5 phút</td><td>Mẫu đang co → dung dịch ưu trương cùng loại, 5 phút</td></tr></tbody></table></div>"
+  }
+];
+
 const PRACTICE_BANK = [
+  ...MATRIX_PRACTICE,
   // -------- BÀI 5–6 --------
   {
-    id: "p_b5_1", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 6 • Lipid",
+    id: "p_b5_1", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 5 • Lipid",
     stem: "Một phân tử mỡ (triglyceride) gồm các thành phần nào?",
     options: [
       "Một glycerol và một acid béo.",
@@ -1791,7 +2355,7 @@ const PRACTICE_BANK = [
     explain: "Triglyceride (mỡ, dầu) gồm 1 phân tử glycerol liên kết với 3 phân tử acid béo."
   },
   {
-    id: "p_b5_2", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 6 • Lipid",
+    id: "p_b5_2", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 5 • Lipid",
     stem: "Phospholipid là thành phần cấu tạo chủ yếu của cấu trúc nào?",
     options: ["Thành cellulose.", "Chất nhiễm sắc.", "Tiểu phần ribosome.", "Màng sinh chất."],
     answer: 3,
@@ -1799,7 +2363,7 @@ const PRACTICE_BANK = [
     explain: "Phospholipid tạo thành lớp kép là khung cơ bản của màng sinh chất và màng các bào quan."
   },
   {
-    id: "p_b5_3", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 6 • Nucleic acid",
+    id: "p_b5_3", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 5 • Nucleic acid",
     stem: "RNA thông tin (mRNA) của tế bào thường có cấu tạo nào?",
     options: [
       "Hai chuỗi polynucleotide ngược chiều.",
@@ -1812,7 +2376,7 @@ const PRACTICE_BANK = [
     explain: "mRNA có cấu trúc gồm một chuỗi polynucleotide dạng mạch thẳng, làm khuôn tổng hợp protein."
   },
   {
-    id: "p_b5_4", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 6 • Carbohydrate",
+    id: "p_b5_4", topic: "B5-6", type: "mc", level: "NB", tag: "Bài 5 • Carbohydrate",
     stem: "Loại carbohydrate nào dưới đây là nguồn năng lượng dự trữ chính ở động vật?",
     options: ["Tinh bột.", "Cellulose.", "Glycogen.", "Chitin."],
     answer: 2,
@@ -1820,7 +2384,7 @@ const PRACTICE_BANK = [
     explain: "Glycogen là đường đa dự trữ năng lượng chủ yếu ở gan và cơ của động vật."
   },
   {
-    id: "p_b5_5", topic: "B5-6", type: "mc", level: "TH", tag: "Bài 6 • Protein",
+    id: "p_b5_5", topic: "B5-6", type: "mc", level: "TH", tag: "Bài 5 • Protein",
     stem: "Vì sao gia nhiệt có thể làm protein (như enzyme) mất chức năng dù trình tự amino acid vẫn được giữ nguyên?",
     options: [
       "Cấu hình không gian của protein đã thay đổi.",
@@ -1833,7 +2397,7 @@ const PRACTICE_BANK = [
     explain: "Nhiệt độ cao phá vỡ các liên kết yếu giữ cấu trúc bậc 2, 3, 4 làm biến đổi cấu hình không gian (biến tính) dù các liên kết peptide vẫn còn nguyên."
   },
   {
-    id: "p_b5_6", topic: "B5-6", type: "mc", level: "TH", tag: "Bài 6 • Carbohydrate",
+    id: "p_b5_6", topic: "B5-6", type: "mc", level: "TH", tag: "Bài 5 • Carbohydrate",
     stem: "Tinh bột và cellulose đều được cấu tạo từ các đơn phân glucose, nhưng cellulose lại tạo thành bó sợi bền chắc nâng đỡ thành tế bào thực vật vì:",
     options: [
       "Chuỗi cellulose phân nhánh dày cuộn thành hạt.",
@@ -1846,28 +2410,28 @@ const PRACTICE_BANK = [
     explain: "Các chuỗi cellulose thẳng không phân nhánh, xếp song song và liên kết hydrogen với nhau tạo thành các vi sợi cellulose rất bền."
   },
   {
-    id: "p_b5_7", topic: "B5-6", type: "sa", level: "TH", tag: "Bài 6 • Phân tử sinh học",
-    stem: "Khi thủy phân hoàn toàn hai chất X và Y, X chỉ thu được glucose, còn Y thu được hỗn hợp amino acid. Trong hai mẫu, mẫu số mấy phù hợp với vai trò dự trữ năng lượng ở hạt? (1) X.  (2) Y. (Ghi 1 số)",
+    id: "p_b5_7", topic: "B5-6", type: "sa", level: "TH", tag: "Bài 5 • Phân tử sinh học",
+    stem: "Mẫu X ở hạt gồm các chuỗi glucose và có thể bị amylase thủy phân. Mẫu Y ở thành tế bào gồm các chuỗi glucose thẳng xếp thành vi sợi chịu lực. Mẫu nào phù hợp với vai trò dự trữ carbohydrate để huy động khi hạt nảy mầm? Ghi 1 cho X hoặc 2 cho Y.",
     answer: "1",
-    hint: "Tinh bột được cấu tạo từ các đơn phân glucose.",
-    explain: "Đáp án: 1. Chất X là polysaccharide (tinh bột) cấu tạo từ glucose, đóng vai trò dự trữ năng lượng ở hạt. Y là protein."
+    hint: "Hai mẫu cùng chứa glucose. Đặc điểm nào giúp em phân biệt chức năng dự trữ và nâng đỡ?",
+    explain: "Mẫu 1 (X) có đặc điểm của tinh bột, có thể được phân giải để huy động đường khi hạt nảy mầm. Y có cấu trúc vi sợi đặc trưng của cellulose."
   },
   {
-    id: "p_b5_8", topic: "B5-6", type: "sa", level: "TH", tag: "Bài 6 • DNA",
+    id: "p_b5_8", topic: "B5-6", type: "sa", level: "TH", tag: "Bài 5 • DNA",
     stem: "Trong phân tử DNA mạch kép, đoạn trên một mạch có trình tự A–G–T–C–G. Ở đoạn mạch bổ sung tương ứng có bao nhiêu nucleotide loại C? (Ghi 1 số)",
     answer: "2",
     hint: "Áp dụng nguyên tắc bổ sung: A liên kết với T, G liên kết với C.",
     explain: "Đáp án: 2. Mạch đã cho có 2 nucleotide loại G nên mạch bổ sung tương ứng có 2 nucleotide loại C."
   },
   {
-    id: "p_b5_9", topic: "B5-6", type: "sa", level: "VD", tag: "Bài 6 • Dấu vân tay DNA",
+    id: "p_b5_9", topic: "B5-6", type: "sa", level: "VD", tag: "Bài 5 • Dấu vân tay DNA",
     stem: "Ở một vị trí trên nhiễm sắc thể thường, con có cặp allele 8 và 12, mẹ có cặp allele 8 và 10. Trong ba mẫu cha giả định: (1) 9 và 11; (2) 10 và 12; (3) 8 và 13, mẫu số mấy phù hợp với dữ kiện tại vị trí này? (Ghi 1 số)",
     answer: "2",
     hint: "Con nhận 1 allele từ mẹ, allele còn lại phải nhận từ cha.",
     explain: "Đáp án: 2. Con nhận allele 8 từ mẹ nên phải nhận allele 12 từ cha. Chỉ mẫu (2) có allele 12."
   },
   {
-    id: "p_b5_10", topic: "B5-6", type: "sa", level: "VD", tag: "Bài 6 • Biến tính protein",
+    id: "p_b5_10", topic: "B5-6", type: "sa", level: "VD", tag: "Bài 5 • Biến tính protein",
     stem: "Có ba mẫu thịt giống nhau, ướp với: (1) nước, (2) dịch đu đủ xanh, (3) cùng dịch đu đủ đã đun sôi rồi để nguội. Để kiểm tra trực tiếp ảnh hưởng của việc đun nóng lên hoạt tính làm mềm thịt của dịch đu đủ, cần đối chiếu mẫu (2) với mẫu số mấy? (Ghi 1 số)",
     answer: "3",
     hint: "Hai mẫu đối chiếu chỉ nên khác nhau ở duy nhất yếu tố đang kiểm tra (có đun nóng vs không đun nóng).",
@@ -2173,16 +2737,11 @@ const PRACTICE_BANK = [
   },
   {
     id: "p_b13_4", topic: "B13", type: "mc", level: "TH", tag: "Bài 13 • Nhiệt độ & Enzyme",
-    stem: "Khi sốt cao quá 38,5°C cần tích cực hạ sốt vì nguyên nhân sinh học nào sau đây?",
-    options: [
-      "Nhiệt độ cao làm tế bào tiết nhiều mồ hôi gây mặn máu.",
-      "Nhiệt độ cao làm biến tính, mất hoạt tính của enzyme gây rối loạn chuyển hóa.",
-      "Nhiệt độ cao làm tăng vọt lượng glucose trong màng tế bào.",
-      "Nhiệt độ cao làm ATP ngừng tổng hợp hoàn toàn ở 38,5°C."
-    ],
+    stem: "Mẫu enzyme X được đun nóng mạnh rồi làm nguội. Mẫu Y của cùng enzyme được giữ ở nhiệt độ phòng. Khi thử ở cùng nhiệt độ, cùng pH và cùng lượng cơ chất, mẫu X có hoạt tính thấp hơn Y. Nguyên nhân nào hợp lí nhất?",
+    options: ["Sau khi làm nguội, cơ chất của X tự biến mất trước khi được thêm vào.", "Việc đun nóng có thể làm thay đổi cấu hình không gian của trung tâm hoạt động.", "Nhiệt độ lúc đo hoạt tính ở X luôn cao hơn Y.", "Thêm cơ chất làm tất cả các liên kết peptide của Y bị thủy phân."],
     answer: 1,
-    hint: "Liên hệ ảnh hưởng của nhiệt độ cao lên cấu trúc không gian của protein enzyme.",
-    explain: "Enzyme có bản chất protein nên dễ bị biến tính ở nhiệt độ cao vượt ngưỡng tối ưu, làm mất hoạt tính và gây rối loạn chuyển hóa."
+    hint: "Điều kiện nào khác nhau ở giai đoạn xử lí mẫu? Enzyme cần giữ đặc điểm cấu trúc nào để nhận biết cơ chất?",
+    explain: "Đun nóng mạnh có thể làm biến tính protein enzyme. Nếu cấu hình trung tâm hoạt động chưa phục hồi sau khi làm nguội, hoạt tính đo được sẽ thấp hơn."
   },
   {
     id: "p_b13_5", topic: "B13", type: "sa", level: "NB", tag: "Bài 13 • ATP",
@@ -2224,21 +2783,21 @@ const MOCK_EXAMS = [
     badgeCls: "tag-topic",
     btnCls: "btn-primary",
     name: "Đề luyện chuẩn cấu trúc — Số 01",
-    desc: "Gồm bảng tốc độ cắt glucose, sơ đồ trường nhìn 10×/40×, bảng nhuộm biểu bì hành, 3 mốc co nguyên sinh, khẩu phần dinh dưỡng, đối chiếu dấu vết DNA, đồ thị bão hòa enzyme và mặt cắt ti thể X–Y.",
+    desc: "Gồm bảng tốc độ giải phóng glucose, sơ đồ trường nhìn 10×/40×, bảng nhuộm biểu bì hành, 3 mốc co nguyên sinh, khẩu phần dinh dưỡng, đối chiếu dấu vết DNA, đồ thị bão hòa enzyme và mặt cắt ti thể X–Y.",
     questions: [
-      { id:"e1_i1", part:"I", num:1, topic:"B5-6", level:"NB", tag:"Bài 6", type:"mc",
+      { id:"e1_i1", part:"I", num:1, topic:"B5-6", level:"NB", tag:"Bài 5", type:"mc",
         stem:"Thực phẩm nào sau đây thường cung cấp nhiều lipid?",
         options:["Gạo trắng.","Dầu mè.","Lòng trắng trứng.","Rau cải."], answer:1,
         explain:"Dầu mè chủ yếu chứa lipid (triglyceride). Gạo trắng giàu tinh bột, lòng trắng trứng giàu protein." },
-      { id:"e1_i2", part:"I", num:2, topic:"B5-6", level:"NB", tag:"Bài 6", type:"mc",
+      { id:"e1_i2", part:"I", num:2, topic:"B5-6", level:"NB", tag:"Bài 5", type:"mc",
         stem:"Liên kết trực tiếp nối các amino acid trong một chuỗi polypeptide là liên kết nào?",
         options:["Hydrogen.","Glycosidic.","Phosphodiester.","Peptide."], answer:3,
         explain:"Các amino acid trong mạch polypeptide liên kết với nhau bằng liên kết peptide." },
-      { id:"e1_i3", part:"I", num:3, topic:"B5-6", level:"NB", tag:"Bài 6", type:"mc",
+      { id:"e1_i3", part:"I", num:3, topic:"B5-6", level:"NB", tag:"Bài 5", type:"mc",
         stem:"Chức năng chính của DNA trong tế bào là gì?",
         options:["Lưu giữ và truyền đạt thông tin di truyền.","Tạo lớp kép của màng sinh chất.","Dự trữ năng lượng dưới dạng mỡ.","Vận chuyển amino acid tới ribosome."], answer:0,
         explain:"DNA là vật chất lưu giữ, bảo quản và truyền đạt thông tin di truyền ở tế bào." },
-      { id:"e1_i4", part:"I", num:4, topic:"B5-6", level:"TH", tag:"Bài 6", type:"mc",
+      { id:"e1_i4", part:"I", num:4, topic:"B5-6", level:"TH", tag:"Bài 5", type:"mc",
         stem:"Hai mẫu polysaccharide X và Y chứa cùng số đơn vị glucose. Cùng một loại enzyme tách glucose từ đầu mạch của mỗi mẫu trong cùng điều kiện. Dựa vào Bảng 1, nhận định nào giải thích phù hợp nhất kết quả thu được?",
         context:`<strong>Bảng 1. Số đầu mạch và tốc độ giải phóng glucose</strong>
           <div class="table-wrap"><table><thead><tr><th>Mẫu</th><th>Số đầu mạch enzyme có thể tiếp cận</th><th>Glucose giải phóng (đơn vị/phút)</th></tr></thead><tbody><tr><td>X</td><td>2</td><td>3</td></tr><tr><td>Y</td><td>8</td><td>12</td></tr></tbody></table></div>`,
@@ -2330,21 +2889,21 @@ const MOCK_EXAMS = [
         ]
       },
 
-      { id:"e1_iii1", part:"III", num:15, topic:"B5-6", level:"TH", tag:"Bài 6", type:"sa",
+      { id:"e1_iii1", part:"III", num:15, topic:"B5-6", level:"TH", tag:"Bài 5", type:"sa",
         stem:"Xét các nhận định về cấu tạo và chức năng của lipid:\n(1) Các đầu ưa nước của phospholipid tiếp xúc với môi trường nước ở hai mặt lớp kép.\n(2) Khu vực giàu đuôi kị nước ở giữa lớp kép cản nhiều chất phân cực đi trực tiếp qua màng.\n(3) Triglyceride có ba mạch acid béo nên là thành phần trực tiếp tạo lớp kép phospholipid.\n(4) Đuôi kị nước của phospholipid quay ra môi trường nước ở cả hai mặt màng.\nViết các số tương ứng với những nhận định đúng, từ nhỏ đến lớn (VD: 12).",
         answer:"12",
         explain:"Đáp án: 12. Ý (1) và (2) đúng. (3) sai vì lớp kép tạo từ phospholipid; (4) sai vì đuôi kị nước hướng vào giữa lớp kép." },
-      { id:"e1_iii2", part:"III", num:16, topic:"B5-6", level:"TH", tag:"Bài 6", type:"sa",
+      { id:"e1_iii2", part:"III", num:16, topic:"B5-6", level:"TH", tag:"Bài 5", type:"sa",
         stem:"Xét các nhận định sau về protein:\n(1) Trình tự amino acid ảnh hưởng đến cách chuỗi protein cuộn gấp.\n(2) Hai protein có cùng số lượng amino acid luôn có cùng chức năng.\n(3) Nếu cấu trúc không gian của enzyme thay đổi, khả năng gắn cơ chất có thể giảm.\n(4) Phá vỡ cấu trúc không gian của protein luôn làm đứt mọi liên kết peptide.\nViết các số tương ứng với những nhận định đúng, từ nhỏ đến lớn.",
         answer:"13",
         explain:"Đáp án: 13. (1) và (3) đúng. Cùng số lượng nhưng khác thành phần/trình tự amino acid vẫn tạo protein khác nhau; biến tính không làm đứt các liên kết peptide." },
-      { id:"e1_iii3", part:"III", num:17, topic:"B5-6", level:"VD", tag:"Bài 6", type:"sa",
+      { id:"e1_iii3", part:"III", num:17, topic:"B5-6", level:"VD", tag:"Bài 5", type:"sa",
         stem:"Một học sinh cần chọn khẩu phần phụ chứa ít nhất 10 g protein và không quá 8 g lipid. Dùng số liệu Bảng 3, viết các mã khẩu phần đáp ứng đồng thời hai yêu cầu, từ nhỏ đến lớn.",
         context:`<strong>Bảng 3. Thành phần dinh dưỡng trên mỗi khẩu phần</strong>
           <div class="table-wrap"><table><thead><tr><th>Mã khẩu phần</th><th>Protein (g)</th><th>Lipid (g)</th></tr></thead><tbody><tr><td>1</td><td>8</td><td>4</td></tr><tr><td>2</td><td>10</td><td>7</td></tr><tr><td>3</td><td>13</td><td>9</td></tr><tr><td>4</td><td>14</td><td>8</td></tr></tbody></table></div>`,
         answer:"24",
         explain:"Đáp án: 24. Mã 2 (10 g protein, 7 g lipid) và mã 4 (14 g protein, 8 g lipid) thỏa đồng thời ≥ 10 g protein và ≤ 8 g lipid." },
-      { id:"e1_iii4", part:"III", num:18, topic:"B5-6", level:"VD", tag:"Bài 6", type:"sa",
+      { id:"e1_iii4", part:"III", num:18, topic:"B5-6", level:"VD", tag:"Bài 5", type:"sa",
         stem:"Bảng 4 ghi các mã DNA giả lập ở hai vị trí A và B. Để chưa bị loại trừ, một mẫu phải có cùng cặp mã với dấu vết ở từng vị trí (thứ tự hai mã trong cặp không có ý nghĩa). Ghi số của mẫu chưa bị loại trừ.",
         context:`<strong>Bảng 4. Các cặp mã DNA ở hai vị trí</strong>
           <div class="table-wrap"><table><thead><tr><th>Mẫu</th><th>Vị trí A</th><th>Vị trí B</th></tr></thead><tbody><tr><td>Dấu vết</td><td>2–5</td><td>4–7</td></tr><tr><td>1</td><td>2–5</td><td>4–6</td></tr><tr><td>2</td><td>2–6</td><td>4–7</td></tr><tr><td>3</td><td>5–2</td><td>7–4</td></tr><tr><td>4</td><td>2–4</td><td>4–7</td></tr></tbody></table></div>`,
@@ -2411,19 +2970,19 @@ const MOCK_EXAMS = [
     name: "Đề luyện nâng cao & Thí nghiệm — Số 02",
     desc: "Gồm cellulose vs tinh bột, hemoglobin A/S, bảng hàm lượng protein thực phẩm, 3 vị trí STR, biểu đồ pepsin 3b ở 6 mức pH, so sánh tế bào mô lá–động vật và thí nghiệm củ dền xử lí nhiệt.",
     questions: [
-      { id:"e2_i1", part:"I", num:1, topic:"B5-6", level:"NB", tag:"Bài 6", type:"mc",
+      { id:"e2_i1", part:"I", num:1, topic:"B5-6", level:"NB", tag:"Bài 5", type:"mc",
         stem:"Một nhóm ghi tên các nguồn thực phẩm vào bảng phân loại. Thực phẩm nào dưới đây cung cấp nhiều carbohydrate dạng tinh bột trong bữa ăn thông thường?",
         options:["Trứng luộc.","Dầu đậu nành.","Cơm trắng.","Cá hấp."], answer:2,
         explain:"Cơm trắng chứa nhiều tinh bột (carbohydrate). Trứng và cá giàu protein; dầu đậu nành giàu lipid." },
-      { id:"e2_i2", part:"I", num:2, topic:"B5-6", level:"NB", tag:"Bài 6", type:"mc",
+      { id:"e2_i2", part:"I", num:2, topic:"B5-6", level:"NB", tag:"Bài 5", type:"mc",
         stem:"Một mẫu thực phẩm giàu đạm cung cấp các đơn phân để cơ thể tổng hợp protein. Các đơn phân đó là",
         options:["nucleotide.","amino acid.","đường đơn.","glycerol."], answer:1,
         explain:"Đơn phân cấu tạo nên protein là amino acid." },
-      { id:"e2_i3", part:"I", num:3, topic:"B5-6", level:"NB", tag:"Bài 6", type:"mc",
+      { id:"e2_i3", part:"I", num:3, topic:"B5-6", level:"NB", tag:"Bài 5", type:"mc",
         stem:"Trong mô hình màng tế bào, phân tử phospholipid gồm hai phần khác nhau về tương tác với nước. Hai phần đó là",
         options:["đầu kị nước và hai đuôi ưa nước.","đầu và đuôi đều ưa nước.","đầu ưa nước và hai đuôi kị nước.","đầu và đuôi đều kị nước."], answer:2,
         explain:"Phospholipid có đầu phosphate ưa nước và hai đuôi acid béo kị nước." },
-      { id:"e2_i4", part:"I", num:4, topic:"B5-6", level:"TH", tag:"Bài 6", type:"mc",
+      { id:"e2_i4", part:"I", num:4, topic:"B5-6", level:"TH", tag:"Bài 5", type:"mc",
         stem:"Tinh bột và cellulose đều được tạo từ glucose. Tuy nhiên, cellulose tạo các bó sợi bền ở thành tế bào thực vật. Mô tả nào giải thích phù hợp nhất?",
         options:[
           "Các phân tử cellulose tạo bó vì mỗi chuỗi được cấu tạo từ nhiều loại đường khác nhau.",
@@ -2506,18 +3065,18 @@ const MOCK_EXAMS = [
         ]
       },
 
-      { id:"e2_iii1", part:"III", num:15, topic:"B5-6", level:"TH", tag:"Bài 6", type:"sa",
+      { id:"e2_iii1", part:"III", num:15, topic:"B5-6", level:"TH", tag:"Bài 5", type:"sa",
         stem:"X và Y đều chỉ gồm các đơn phân glucose (xem bảng).\nXét các nhận định: (1) X phù hợp với vai trò chịu lực của thành tế bào. (2) Y phù hợp với vai trò dự trữ carbohydrate có thể được huy động nhờ enzyme. (3) Amylase phải cắt được X và Y như nhau vì cả hai cùng gồm glucose.\nCó bao nhiêu nhận định đúng?",
         context:`<div class="table-wrap"><table><thead><tr><th>Mẫu</th><th>Đặc điểm cấu trúc</th></tr></thead><tbody>
           <tr><td>X</td><td>Các chuỗi thẳng, nằm song song và liên kết thành bó sợi.</td></tr>
           <tr><td>Y</td><td>Gồm các chuỗi có kiểu liên kết mà amylase có thể cắt.</td></tr></tbody></table></div>`,
         answer:"2",
         explain:"Đáp án: 2. Chỉ (1) và (2) đúng. Cùng gồm glucose nhưng khác kiểu liên kết hóa học nên amylase không cắt được cellulose (X)." },
-      { id:"e2_iii2", part:"III", num:16, topic:"B5-6", level:"TH", tag:"Bài 6", type:"sa",
+      { id:"e2_iii2", part:"III", num:16, topic:"B5-6", level:"TH", tag:"Bài 5", type:"sa",
         stem:"So sánh hemoglobin A với hemoglobin S: ở cùng vị trí trên chuỗi β, hemoglobin A có glutamate còn hemoglobin S có valine. Trong điều kiện ít oxygen, hemoglobin S dễ kết thành sợi làm hồng cầu biến dạng.\nXét các nhận định: (1) Hai protein khác nhau ở trình tự amino acid. (2) Việc thay một amino acid có thể làm thay đổi cách các phân tử protein tương tác. (3) Hiện tượng kết sợi chỉ do chuỗi β của hemoglobin S có thêm một amino acid.\nCó bao nhiêu nhận định đúng?",
         answer:"2",
         explain:"Đáp án: 2. (1) và (2) đúng. (3) sai vì đây là sự thay thế 1 amino acid, không phải thêm amino acid." },
-      { id:"e2_iii3", part:"III", num:17, topic:"B5-6", level:"VD", tag:"Bài 6", type:"sa",
+      { id:"e2_iii3", part:"III", num:17, topic:"B5-6", level:"VD", tag:"Bài 5", type:"sa",
         stem:"100 g phần ăn được của trứng luộc và đậu lăng luộc lần lượt chứa 12,58 g và 9,02 g protein.\nDựa vào khối lượng từng thành phần ở bảng dưới, xếp các khẩu phần theo lượng protein từ thấp đến cao. Viết liền các mã theo thứ tự đó (VD: 312).",
         context:`<div class="table-wrap"><table><thead><tr><th>Mã khẩu phần</th><th>Trứng luộc (g)</th><th>Đậu lăng luộc (g)</th></tr></thead><tbody>
           <tr><td>1</td><td>50</td><td>40</td></tr>
@@ -2525,7 +3084,7 @@ const MOCK_EXAMS = [
           <tr><td>3</td><td>100</td><td>0</td></tr></tbody></table></div>`,
         answer:"213",
         explain:"Đáp án: 213. Mẫu 2: 9,02 g; Mẫu 1: 0,5×12,58 + 0,4×9,02 = 9,898 g; Mẫu 3: 12,58 g → Thứ tự thấp đến cao: 2, 1, 3." },
-      { id:"e2_iii4", part:"III", num:18, topic:"B5-6", level:"VD", tag:"Bài 6", type:"sa",
+      { id:"e2_iii4", part:"III", num:18, topic:"B5-6", level:"VD", tag:"Bài 5", type:"sa",
         stem:"Phòng học thực hành đọc dấu vân tay DNA tại ba vị trí STR. Ở mỗi vị trí, con nhận một allele từ mẹ và một allele từ cha. Trong bốn mẫu (1–4), có bao nhiêu mẫu chưa bị loại trừ khi đối chiếu đồng thời cả ba vị trí?",
         context:`<div class="table-wrap"><table><thead><tr><th>Mẫu</th><th>STR A</th><th>STR B</th><th>STR C</th></tr></thead><tbody>
           <tr><td><strong>Mẹ</strong></td><td>8, 10</td><td>11, 13</td><td>14, 16</td></tr>
@@ -2595,7 +3154,7 @@ MOCK_EXAMS.forEach((ex, ei) => {
   ex.questions.forEach(q => { ALL_QUESTIONS_MAP[q.id] = { ...q, sourceLabel: `Đề ${ei + 1}` }; });
 });
 
-// Official Bộ GD-ĐT 2025 progressive scoring for True/False (4 statements)
+// Hướng dẫn chấm Đề 01 của trường: 0,25 điểm cho mỗi ý đúng.
 const TF_SCORE_TABLE = [0, 0.25, 0.50, 0.75, 1];
 
 // ============================================================
@@ -2764,7 +3323,15 @@ function selectTheory(id) {
   renderTheory();
 }
 
+function openMatrixPractice() {
+  practiceFilter = { bank:"matrix", topic:"ALL", type:"ALL", level:"ALL" };
+  renderPracticeFilters();
+  renderPracticeList();
+  switchTab("tab-practice");
+  document.getElementById("tab-practice").scrollIntoView({block:"start"});
+}
 function practiceByTopic(topicId) {
+  practiceFilter.bank = "ALL";
   practiceFilter.topic = topicId;
   practiceFilter.type = "ALL";
   practiceFilter.level = "ALL";
@@ -2776,7 +3343,7 @@ function practiceByTopic(topicId) {
 // ============================================================
 // TAB 3: PRACTICE FILTERING & RENDERING
 // ============================================================
-let practiceFilter = { topic: "ALL", type: "ALL", level: "ALL" };
+let practiceFilter = { bank: "matrix", topic: "ALL", type: "ALL", level: "ALL" };
 
 const TOPIC_FILTERS = [
   { id: "ALL", label: "Tất cả (Bài 5–13)" },
@@ -2802,6 +3369,7 @@ const LEVEL_FILTERS = [
 ];
 
 function renderPracticeFilters() {
+  document.getElementById("bank-choice").value = practiceFilter.bank;
   document.getElementById("filter-topic").innerHTML = TOPIC_FILTERS.map(f =>
     `<button class="chip ${practiceFilter.topic === f.id ? "active" : ""}" onclick="setFilter('topic','${f.id}')">${f.label}</button>`
   ).join("");
@@ -2821,6 +3389,9 @@ function setFilter(k, v) {
 
 function getFilteredPractice() {
   return PRACTICE_BANK.filter(q => {
+    const inMatrix = MATRIX_PRACTICE.includes(q);
+    if (practiceFilter.bank === "matrix" && !inMatrix) return false;
+    if (practiceFilter.bank === "more" && inMatrix) return false;
     if (practiceFilter.topic !== "ALL" && q.topic !== practiceFilter.topic) return false;
     if (practiceFilter.type !== "ALL" && q.type !== practiceFilter.type) return false;
     if (practiceFilter.level !== "ALL" && !q.level.includes(practiceFilter.level)) return false;
@@ -2876,7 +3447,7 @@ function renderQuestionHTML(q, mode, idxDisplay, storedAns) {
       const setFnS = isReviewOrPractice ? `setPracticeTF('${q.id}','${st.id}',false,'${mode}')` : `setExamTF('${q.id}','${st.id}',false)`;
       body += `
         <div class="tf-row ${rowCls}">
-          <div class="tf-text"><strong>${st.id})</strong> ${st.text} ${isReviewOrPractice ? `<span style="font-size:0.76rem;color:var(--muted);">[${st.level}]</span>` : ""}</div>
+          <div class="tf-text"><strong>${st.id})</strong> ${st.text} ${isReviewOrPractice ? `<span style="font-size:0.76rem;color:var(--muted);">[${st.level}${st.indicator ? " · " + st.indicator : ""}]</span>` : ""}</div>
           <div class="tf-toggle">
             <button class="tf-pill ${uv === true ? "active-d" : ""}" onclick="${setFnD}" ${mode==="exam"&&examSubmitted?"disabled":""}>Đúng</button>
             <button class="tf-pill ${uv === false ? "active-s" : ""}" onclick="${setFnS}" ${mode==="exam"&&examSubmitted?"disabled":""}>Sai</button>
@@ -2906,14 +3477,14 @@ function renderQuestionHTML(q, mode, idxDisplay, storedAns) {
     const changeFn = mode === "exam"
       ? `oninput="setExamES('${q.id}', this.value)"`
       : `oninput="saveEssayDraft('${q.id}', this.value)"`;
-    body += `<textarea class="essay-box" id="es_${mode}_${q.id}" placeholder="Viết nhanh các ý chính em định trình bày trước khi đối chiếu thang điểm..." ${changeFn}>${escapeHtml(val)}</textarea>`;
+    body += `<textarea class="essay-box" id="es_${mode}_${q.id}" placeholder="Viết nhanh các ý chính em định trình bày trước khi đối chiếu thang điểm..." ${changeFn} ${mode === "exam" && examSubmitted ? "readonly" : ""}>${escapeHtml(val)}</textarea>`;
     if (isReviewOrPractice) {
       body += `<button class="btn btn-sm btn-primary" onclick="toggleExplain('${mode}_${q.id}')">👁️ Xem đáp án &amp; tự chấm (1,0đ)</button>`;
     }
   }
 
   let footer = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center;">`;
-  if (q.hint) {
+  if (q.hint && (mode !== "exam" || examSubmitted)) {
     footer += `<button class="btn btn-sm" onclick="toggleHint('${mode}_${q.id}')">💡 Gợi ý</button>`;
   }
   if (mode === "exam" && !examSubmitted) {
@@ -2922,10 +3493,19 @@ function renderQuestionHTML(q, mode, idxDisplay, storedAns) {
   }
   footer += `</div>`;
 
-  if (q.hint) {
+  if (q.hint && (mode !== "exam" || examSubmitted)) {
     footer += `<div class="hint-box" id="hint_${mode}_${q.id}"><strong>Gợi ý:</strong> ${q.hint}</div>`;
   }
 
+  if (q.hints && (mode !== "exam" || examSubmitted)) {
+    footer += `<details class="thinking-hint">
+      <summary>Gợi ý 1 · Tìm manh mối</summary><p>${q.hints[0]}</p>
+      <details><summary>Gợi ý 2 · Kiểm tra lập luận</summary><p>${q.hints[1]}</p></details>
+    </details>`;
+  }
+  if (mode === "practice" && storedAns && !storedAns.isCorrect && (q.type !== "tf" || storedAns.checked)) {
+    footer += `<button class="btn btn-sm" onclick="retryPractice('${q.id}')">Thử lại câu này</button>`;
+  }
   let showExp = false;
   let expWrong = false;
   if (isReviewOrPractice && storedAns && (q.type === "mc" || q.type === "sa" || (q.type === "tf" && storedAns.checked))) {
@@ -2991,34 +3571,75 @@ function renderQuestionHTML(q, mode, idxDisplay, storedAns) {
     </div>`;
 }
 
-document.getElementById("finish-practice").onclick = () => {
-  const questions = getFilteredPractice();
-  let earned=0, maximum=0, completed=0, essay=0;
-  let focus="";
-  for (const q of questions) {
-    if(q.type === "es") { essay++; continue; }
-    const a=state.practiceAnswers[q.id];
-    const weight=q.type === "tf" ? 1 : 0.25;
-    maximum+=weight;
-    let score=0;
-    if(a && (q.type !== "tf" || a.checked)){
-      completed++;
-      score=q.type === "tf" ? q.statements.filter(st=>a.userVal[st.id]===st.ans).length*0.25 : a.isCorrect ? weight : 0;
+function retryPractice(qid) {
+  delete state.practiceAnswers[qid];
+  delete tempPracticeTF[qid];
+  saveState();
+  renderPracticeList(qid);
+  document.querySelector("#card_practice_" + qid + " button, #card_practice_" + qid + " input")?.focus({preventScroll:true});
+}
+function showPracticeResult() {
+  const list = getFilteredPractice();
+  let checked = 0, objective = 0, maximum = 0, essay = 0, essayMaximum = 0;
+  let firstWrong, firstPending;
+  list.forEach(q => {
+    if (q.type === "es") {
+      q.rubric.forEach((item, index) => {
+        essayMaximum += item.pts;
+        if (state.essayChecks?.[q.id]?.[index]) essay += item.pts;
+      });
+      return;
     }
-    earned+=score;
-    if(score<weight && !focus) focus=TOPICS.find(topic=>topic.id===q.topic)?.short || "";
-  }
-  const result=document.getElementById("practice-result");
-  result.hidden=false;
-  result.textContent=maximum ? "Điểm luyện tập quy về thang 10: "+(10*earned/maximum).toLocaleString("vi-VN",{maximumFractionDigits:2})+"/10. Đã làm "+completed+"/"+(questions.length-essay)+" câu chấm tự động. "+(focus ? "Em hãy xem lại "+focus+" và thử lại các câu chưa đúng." : "Em đã giải đúng toàn bộ phần chấm tự động của bộ này.") : "Em hãy đối chiếu từng ý tự luận với hướng dẫn dưới câu hỏi.";
-  if(essay && maximum) result.textContent+=" Có "+essay+" câu tự luận để em tự đối chiếu riêng.";
+    maximum += q.type === "tf" ? 1 : 0.25;
+    const answer = state.practiceAnswers[q.id];
+    if (!answer || (q.type === "tf" && !answer.checked)) {
+      firstPending ??= q;
+      return;
+    }
+    checked++;
+    if (!answer.isCorrect) firstWrong ??= q;
+    objective += q.type === "tf"
+      ? 0.25 * q.statements.filter(st => answer.userVal[st.id] === st.ans).length
+      : answer.isCorrect ? 0.25 : 0;
+  });
+  const fmt = value => value.toLocaleString("vi-VN", {maximumFractionDigits:2});
+  const lines = [];
+  if (maximum) lines.push(`Trắc nghiệm: <strong>${fmt(objective)} / ${fmt(maximum)} điểm</strong> · Đã kiểm tra ${checked}/${list.filter(q => q.type !== "es").length} câu.`);
+  if (essayMaximum) lines.push(`Tự luận: <strong>${fmt(essay)} / ${fmt(essayMaximum)} điểm</strong> theo các ý em đã đánh dấu trong thang tự chấm.`);
+  const jump = (q, label) => `<button class="btn btn-sm" onclick="document.getElementById('card_practice_${q.id}').scrollIntoView({block:'start'})">${label} · Câu ${list.indexOf(q)+1}</button>`;
+  const actions = [];
+  if (firstWrong) actions.push(jump(firstWrong, "Ôn câu chưa đúng"));
+  if (firstPending) actions.push(jump(firstPending, "Đến câu chưa làm"));
+  const result = document.getElementById("practice-result");
+  result.innerHTML = `<strong>Điểm hiện tại: ${fmt(objective + essay)} / ${fmt(maximum + essayMaximum)}</strong>
+    ${lines.map(line => `<div>${line}</div>`).join("")}
+    <div class="result-actions">${actions.join("")}</div>`;
+  result.hidden = false;
   result.scrollIntoView({block:"center"});
-};
-function renderPracticeList() {
-  document.getElementById("practice-result").hidden=true;
-  document.getElementById("finish-practice").hidden=!getFilteredPractice().length;
+}
+document.getElementById("finish-practice").onclick = showPracticeResult;
+function renderPracticeList(changedId) {
+  document.getElementById("practice-result").hidden = true;
+  if (changedId) {
+    const position = getFilteredPractice().findIndex(q => q.id === changedId);
+    const card = document.getElementById("card_practice_" + changedId);
+    if (card && position >= 0) {
+      const question = PRACTICE_BANK.find(q => q.id === changedId);
+      const hintOpen = [...card.querySelectorAll("details")].map(hint => hint.open);
+      const controls = "button,input,textarea,summary";
+      const focusIndex = [...card.querySelectorAll(controls)].indexOf(document.activeElement);
+      const cardId = card.id;
+      card.outerHTML = renderQuestionHTML(question, "practice", position + 1, state.practiceAnswers[changedId]);
+      const updated = document.getElementById(cardId);
+      updated.querySelectorAll("details").forEach((hint, i) => { hint.open = !!hintOpen[i]; });
+      if (focusIndex >= 0) updated.querySelectorAll(controls)[focusIndex]?.focus({preventScroll:true});
+    }
+    return;
+  }
   const list = getFilteredPractice();
   document.getElementById("practice-count").textContent = `Hiển thị ${list.length} câu hỏi trọng tâm`;
+  document.getElementById("finish-practice").hidden = !list.length;
+  document.getElementById("finish-practice-end").hidden = !list.length;
   const box = document.getElementById("practice-list");
   if (!list.length) {
     box.innerHTML = `<div class="card">Không có câu hỏi khớp bộ lọc hiện tại. Hãy chọn "Tất cả".</div>`;
@@ -3041,6 +3662,7 @@ function saveEssayDraft(qid, val) {
   saveState();
 }
 function togglePracticeEssayCheck(qid, ri, checked) {
+  document.getElementById("practice-result").hidden = true;
   if (!state.essayChecks[qid]) state.essayChecks[qid] = {};
   state.essayChecks[qid][ri] = checked;
   saveState();
@@ -3065,7 +3687,7 @@ function answerPracticeMC(qid, oi, mode) {
     if (ok) showToast("Chính xác! Đã gỡ câu này khỏi Sổ tay Câu sai.");
     renderReviewTab();
   }
-  renderPracticeList();
+  renderPracticeList(qid);
 }
 
 let tempPracticeTF = {};
@@ -3076,12 +3698,16 @@ function setPracticeTF(qid, stId, val, mode) {
   tempPracticeTF[qid][stId] = val;
   state.practiceAnswers[qid] = { userVal: tempPracticeTF[qid], checked: false, isCorrect: false };
   if (mode === "review") renderReviewTab();
-  renderPracticeList();
+  renderPracticeList(qid);
 }
 function checkPracticeTF(qid, mode) {
   const q = ALL_QUESTIONS_MAP[qid];
   if (!q) return;
   const cur = (state.practiceAnswers[qid] && state.practiceAnswers[qid].userVal) || {};
+  if (q.statements.some(st => typeof cur[st.id] !== "boolean")) {
+    showToast("Em hãy chọn Đúng hoặc Sai cho đủ bốn ý trước khi kiểm tra.");
+    return;
+  }
   const allOk = q.statements.every(st => cur[st.id] === st.ans);
   state.practiceAnswers[qid] = { userVal: cur, checked: true, isCorrect: allOk };
   recordWrong(qid, allOk);
@@ -3090,7 +3716,7 @@ function checkPracticeTF(qid, mode) {
     if (allOk) showToast("Đúng cả 4 ý! Đã gỡ khỏi Sổ tay Câu sai.");
     renderReviewTab();
   }
-  renderPracticeList();
+  renderPracticeList(qid);
 }
 
 function normalizeShort(s) {
@@ -3102,6 +3728,7 @@ function checkPracticeSA(qid, mode) {
   if (!q) return;
   const inp = document.getElementById(`sa_${mode}_${qid}`);
   const val = inp ? inp.value : "";
+  if (!val.trim()) { showToast("Em hãy nhập đáp án trước khi kiểm tra."); return; }
   const ok = normalizeShort(val) === normalizeShort(q.answer);
   state.practiceAnswers[qid] = { userVal: val, isCorrect: ok };
   recordWrong(qid, ok);
@@ -3110,12 +3737,19 @@ function checkPracticeSA(qid, mode) {
     if (ok) showToast("Chính xác! Đã gỡ câu này khỏi Sổ tay Câu sai.");
     renderReviewTab();
   }
-  renderPracticeList();
+  renderPracticeList(qid);
 }
 
 document.getElementById("btn-reset-practice").addEventListener("click", () => {
   const list = getFilteredPractice();
-  list.forEach(q => { delete state.practiceAnswers[q.id]; delete tempPracticeTF[q.id]; });
+  const ids = new Set(list.map(q => q.id));
+  list.forEach(q => {
+    delete state.practiceAnswers[q.id];
+    delete tempPracticeTF[q.id];
+    if (state.essayDrafts) delete state.essayDrafts[q.id];
+    if (state.essayChecks) delete state.essayChecks[q.id];
+  });
+  state.wrongIds = state.wrongIds.filter(id => !ids.has(id));
   saveState();
   renderPracticeList();
   showToast("Đã làm mới bộ câu hỏi đang lọc.");
@@ -3154,14 +3788,14 @@ function renderExamLobby() {
   }).join("");
 }
 
-function startExam(idx) {
+function startExam(idx, draft) {
+  if (!MOCK_EXAMS[idx]) return;
   currentExamIdx = idx;
-  examAnswers = {};
-  examFlagged = {};
+  examAnswers = draft?.answers || {};
+  examFlagged = draft?.flags || {};
   examEssayRubric = {};
   examSubmitted = false;
-  examSecondsLeft = 45 * 60;
-  state.examDeadline = Date.now() + 2700000;
+  state.examDeadline = draft ? state.examDeadline : Date.now() + 45 * 60 * 1000;
   document.getElementById("exam-lobby").style.display = "none";
   document.getElementById("exam-active").style.display = "block";
   document.getElementById("exam-score-box").style.display = "none";
@@ -3175,7 +3809,9 @@ function startExam(idx) {
 
 function exitExam() {
   clearInterval(examTimerHandle);
-  delete state.activeExam; saveState();
+  delete state.activeExam;
+  delete state.examDeadline;
+  saveState();
   currentExamIdx = null;
   document.getElementById("exam-lobby").style.display = "block";
   document.getElementById("exam-active").style.display = "none";
@@ -3184,16 +3820,13 @@ function exitExam() {
 
 function startTimer() {
   clearInterval(examTimerHandle);
-  updateTimerUI();
-  examTimerHandle = setInterval(() => {
+  function tick() {
     examSecondsLeft = Math.max(0, Math.ceil((state.examDeadline - Date.now()) / 1000));
     updateTimerUI();
-    if (examSecondsLeft <= 0) {
-      clearInterval(examTimerHandle);
-      showToast("Hết giờ làm bài! Hệ thống tự động chấm điểm.");
-      finalizeExam();
-    }
-  }, 1000);
+    if (examSecondsLeft === 0) finalizeExam();
+  }
+  examTimerHandle = setInterval(tick, 1000);
+  tick();
 }
 
 function updateTimerUI() {
@@ -3239,29 +3872,27 @@ function rerenderSingleExamCard(qid) {
   renderExamPalette();
 }
 
+function isExamQuestionAnswered(question) {
+  const value = examAnswers[question.id]?.userVal;
+  if (question.type === "tf") {
+    return question.statements.every(statement => typeof value?.[statement.id] === "boolean");
+  }
+  if (question.type === "mc") return Number.isInteger(value);
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 function countAnsweredExam() {
-  const exam = MOCK_EXAMS[currentExamIdx];
-  return exam.questions.filter(q => {
-    const ans = examAnswers[q.id];
-    if (!ans) return false;
-    if (q.type === "mc") return ans.userVal !== undefined;
-    if (q.type === "sa" || q.type === "es") return String(ans.userVal || "").trim() !== "";
-    if (q.type === "tf") return ans.userVal && Object.keys(ans.userVal).length === 4;
-    return false;
-  }).length;
+  return MOCK_EXAMS[currentExamIdx].questions.filter(isExamQuestionAnswered).length;
 }
 
 function renderExamPalette() {
   const exam = MOCK_EXAMS[currentExamIdx];
+  document.getElementById("exam-progress").textContent = `Đã làm ${countAnsweredExam()}/${exam.questions.length} câu`;
   document.getElementById("exam-palette").innerHTML = exam.questions.map((q, i) => {
     let cls = "pal-btn";
     const ans = examAnswers[q.id];
-    const hasAns = ans && (
-      (q.type === "mc" && ans.userVal !== undefined) ||
-      (q.type === "sa" && String(ans.userVal || "").trim() !== "") ||
-      (q.type === "es" && String(ans.userVal || "").trim() !== "") ||
-      (q.type === "tf" && ans.userVal && Object.keys(ans.userVal).length > 0)
-    );
+    const hasAns = isExamQuestionAnswered(q);
+    const partial = q.type === "tf" && !hasAns && Object.keys(ans?.userVal || {}).length > 0;
     if (examSubmitted && q.type !== "es") {
       if (ans && ans.isCorrect) cls += " res-ok";
       else if (q.type === "tf" && ans && ans.score > 0) cls += " res-partial";
@@ -3269,8 +3900,10 @@ function renderExamPalette() {
     } else if (hasAns) {
       cls += " done";
     }
+    if (!examSubmitted && partial) cls += " in-progress";
     if (examFlagged[q.id]) cls += " flagged";
-    return `<button class="${cls}" onclick="scrollToExamQ('${q.id}')">${i + 1}</button>`;
+    const progress = hasAns ? "Đã làm" : partial ? "Đang làm" : "Chưa làm";
+    return `<button class="${cls}" aria-label="Câu ${i + 1} · ${progress}" onclick="scrollToExamQ('${q.id}')">${i + 1}</button>`;
   }).join("");
 }
 
@@ -3316,7 +3949,7 @@ document.getElementById("btn-submit-exam").addEventListener("click", () => {
 });
 
 document.getElementById("btn-exit-exam").addEventListener("click", () => {
-  if (!examSubmitted && countAnsweredExam() > 0) {
+  if (!examSubmitted && (Object.keys(examAnswers).length > 0 || Object.values(examFlagged).some(Boolean))) {
     openModal("Thoát khỏi đề đang làm?", "Bài làm hiện tại chưa nộp sẽ không được lưu. Em có muốn quay lại danh sách đề?", "Quay lại", "btn-accent", exitExam);
   } else {
     exitExam();
@@ -3324,10 +3957,12 @@ document.getElementById("btn-exit-exam").addEventListener("click", () => {
 });
 
 function finalizeExam() {
-  if (examSubmitted) return;
+  if (examSubmitted || currentExamIdx === null) return;
   clearInterval(examTimerHandle);
+  closeModal();
   examSubmitted = true;
   delete state.activeExam;
+  delete state.examDeadline;
   const exam = MOCK_EXAMS[currentExamIdx];
   let wrongAdded = 0;
 
@@ -3336,7 +3971,8 @@ function finalizeExam() {
     if (q.type === "mc") {
       a.isCorrect = (a.userVal === q.answer);
       a.score = a.isCorrect ? 0.25 : 0;
-      if (!a.isCorrect) { recordWrong(q.id, false); wrongAdded++; }
+      recordWrong(q.id, a.isCorrect);
+      if (!a.isCorrect) wrongAdded++;
     } else if (q.type === "tf") {
       const u = a.userVal || {};
       let okCount = 0;
@@ -3344,11 +3980,13 @@ function finalizeExam() {
       a.okCount = okCount;
       a.isCorrect = (okCount === 4);
       a.score = TF_SCORE_TABLE[okCount];
-      if (!a.isCorrect) { recordWrong(q.id, false); wrongAdded++; }
+      recordWrong(q.id, a.isCorrect);
+      if (!a.isCorrect) wrongAdded++;
     } else if (q.type === "sa") {
       a.isCorrect = normalizeShort(a.userVal) === normalizeShort(q.answer);
       a.score = a.isCorrect ? 0.25 : 0;
-      if (!a.isCorrect) { recordWrong(q.id, false); wrongAdded++; }
+      recordWrong(q.id, a.isCorrect);
+      if (!a.isCorrect) wrongAdded++;
     }
     examAnswers[q.id] = a;
   });
@@ -3358,7 +3996,7 @@ function finalizeExam() {
   updateExamScoreBox(true);
   document.getElementById("exam-score-box").scrollIntoView({block:"center"});
   if (wrongAdded > 0) {
-    showToast(`Đã lưu ${wrongAdded} câu sai vào Sổ tay Câu sai để em ôn lại!`);
+    showToast(`${wrongAdded} câu cần ôn lại đã có trong Sổ tay Câu sai.`);
   } else {
     showToast("Xuất sắc! Em làm đúng 100% phần trắc nghiệm!");
     launchConfetti();
@@ -3466,10 +4104,11 @@ function renderReviewTab() {
 document.getElementById("btn-clear-progress").addEventListener("click", () => {
   openModal(
     "Xóa lịch sử học tập?",
-    "Toàn bộ tiến độ luyện tập, danh sách câu sai, checklist và lịch sử điểm thi thử sẽ được đặt lại từ đầu.",
+    "Bài thi đang làm và toàn bộ tiến độ của hồ sơ này sẽ được đặt lại từ đầu.",
     "Xóa toàn bộ",
     "btn-danger",
     () => {
+      if (currentExamIdx !== null) exitExam();
       state = defaultState();
       tempPracticeTF = {};
       saveState();
@@ -3852,8 +4491,19 @@ document.getElementById("entry-form").onsubmit = async event => {
   event.preventDefault();
   const cohort = document.getElementById("cohort").value;
   const code = document.getElementById("suffix");
-  if (!["10A2","10A13"].includes(cohort) || !/^[0-9]{3,4}$/.test(code.value)) return;
-  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(cohort+"|"+code.value));
+  const classList = document.getElementById("cohort").options;
+  if (!cohort || !Array.from(classList).some(option => option.value === cohort) || !/^[0-9]{3,4}$/.test(code.value)) return;
+  const submit = event.currentTarget.querySelector("button");
+  submit.disabled = true;
+  let digest;
+  try {
+    digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cohort + "|" + code.value));
+  } catch {
+    document.getElementById("entry-error").textContent = "Trình duyệt chưa hỗ trợ mở hồ sơ tại địa chỉ này. Hãy mở tệp HTML trực tiếp hoặc dùng địa chỉ HTTPS.";
+    submit.disabled = false;
+    return;
+  }
+  submit.disabled = false;
   STORAGE_KEY = "sh10.student."+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
   code.value="";
   state=loadState();
@@ -3861,31 +4511,23 @@ document.getElementById("entry-form").onsubmit = async event => {
   entry.close();
   initStudent();
 };
-function initStudent(){
-applyAppearance();
-renderChecklist();
-renderTheory();
-renderFlashcards();
-updateOsmosisLab();
-updateEnzymeLab();
-renderPracticeFilters();
-renderPracticeList();
-renderExamLobby();
-updateHeaderStats();
-const draft=state.activeExam;
-if(draft && MOCK_EXAMS[draft.index]){
-  const deadline=state.examDeadline;
-  startExam(draft.index);
-  state.examDeadline=deadline;
-  examAnswers=draft.answers;
-  examFlagged=draft.flags;
-  persistDraft();
-  renderExam();
-  switchTab("tab-exam");
-  examSecondsLeft=Math.max(0,Math.ceil((deadline-Date.now())/1000));
-  updateTimerUI();
-  if(!examSecondsLeft) finalizeExam();
-}
+function initStudent() {
+  applyAppearance();
+  renderChecklist();
+  renderTheory();
+  renderFlashcards();
+  updateOsmosisLab();
+  updateEnzymeLab();
+  renderPracticeFilters();
+  renderPracticeList();
+  renderExamLobby();
+  updateHeaderStats();
+
+  const draft = state.activeExam;
+  if (draft && MOCK_EXAMS[draft.index] && Number.isFinite(state.examDeadline)) {
+    switchTab("tab-exam");
+    startExam(draft.index, draft);
+  }
 }
 </script>
 </body>
